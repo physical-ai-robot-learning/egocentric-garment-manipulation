@@ -6,6 +6,8 @@ HandUMI 그리퍼 두 개에 손목 관성 센서를 달고 손끝 궤적과 턱
 
 **2026년 12월 4일 실기.** 손끝 사이 거리가 **269 mm에서 435 mm**로 벌어지는 동안 천이 양쪽 집게를 따라옵니다. 촬영 시간 기준 4배속의 연속 장면이며, 영상을 마칠 때도 옷을 잡고 있습니다. [MP4 재생](media/bimanual_spread_20261204_175332.mp4) · [원본 구간과 시간 기준](media/README.md#bimanual-spread-on-4-december-2026)
 
+영상을 이용해 천 자체의 움직임도 검산할 수 있습니다. 공개 클립 94프레임에서 파란 천 픽셀의 가로 좌표 5~95백분위 간격은 141→251픽셀이었습니다. 색상 판정 기준 세 가지 모두 증가량은 110픽셀이었습니다. 첫 파지와 마지막 놓기는 영상 밖에 있습니다. [측정 코드](report/measure_spread.py) · [그림과 측정 정의](report/report_en.md#measuring-the-shirt-separately-from-the-jaws)
+
 ## 직접 검증한 세 가지 질문
 
 - **가려진 손끝의 위치를 얼마나 정확히 복원할 수 있나?** 보이는 마커를 일부러 숨기고 추정 위치와 실제 마커 위치를 비교했습니다. 보간 방식에서 약 42 mm였던 중앙 오차가 고정 카메라 점 추적으로 왼손 16 mm, 오른손 19 mm가 됐습니다. [재구성과 검증](docs/results.md) · [원고의 파이프라인 도식](report/report_en.md#from-handumi-demonstration-to-robot-commands) · [실제 궤적 영상](media/pinching_cg_gold_trajectory_sources.mp4)

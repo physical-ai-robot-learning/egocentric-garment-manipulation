@@ -4,7 +4,7 @@ Jeong Hwan Lee · Technical report · 6 December 2026
 
 ## Abstract
 
-Contact is hardest to label at the very instant a robot needs to act: a wrist camera can see little but cloth as the jaws close. I instrumented a pair of HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms and reconstructed each jaw-tip path with CoTracker3 point tracks, aligned depth, AprilTag anchors and a wrist IMU across tracking gaps. I tested those paths against deliberately concealed markers. Median hidden-marker error fell from approximately 42 mm with interpolation to 16 mm on the left and 19 mm on the right. On the physical arms, replay isolated spatial error from execution lag: the jaws responded 107–115 ms later than their respective arms. I then trained and deployed visuomotor policies and compared position and closure timing on held-out demonstrations. A selected physical run shows both jaws carrying a T-shirt as separation grows from 269 to 435 mm. The 215 recorded command-transmitting deployments establish exposure. Their final garment outcomes were unscored.
+When a wrist camera fills with cloth at contact, the training target can disappear just as the robot needs to close its jaws. I instrumented two HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms, and recovered the demonstrated jaw-tip paths with CoTracker3, aligned depth, AprilTag anchors and wrist IMUs during tracking gaps. With visible markers withheld, median error fell from about 42 mm with interpolation to 16 mm on the left and 19 mm on the right. Physical replay exposed a second error: the jaws moved 107–115 ms later than their respective arms. In a selected rollout of a learned policy, measured jaw separation increased from 269 to 435 mm while the shirt's projected width increased from 141 to 251 pixels. The clip supports a local observation of spreading. The benefit of these labels for repeatable bilateral retention remains open because the 215 deployments had variable starts and unscored outcomes.
 
 **Keywords.** Bimanual manipulation · deformable objects · imitation learning · contact timing
 
@@ -184,6 +184,16 @@ The 85 runs on the final date account for 39.5% of the census. Within that date,
 
 The epoch-55 run recorded at 17:53:32 on 4 December supplies the selected interval. Frames 33–58 cover original UI playback at 3.30–5.90 s and deployment-log time at approximately 19.73–34.53 s. The public 3.92 s clip was exported against camera exposure times at four times real speed. Both sides of the blue shirt move with the jaws as the measured TCP separation grows from roughly 269 to 435 mm. The 166 mm increase is inter-tip separation, not an estimate of cloth strain or flattened area. The segment begins after acquisition and ends before release, leaving both surrounding phases unscored. [1]
 
+### Measuring the shirt separately from the jaws
+
+Jaw separation can grow while the grippers are empty. I therefore measured a second observable in the released fixed-camera crop: the horizontal span of the blue shirt in the image (Fig. 8). For each decoded 520 by 224 RGB frame, I retained pixels with a blue value of at least 36 and blue at least 20 digital levels above both red and green. I took the difference between the nearest-rank 95th and 5th percentiles of their horizontal coordinates. Using interior quantiles limits the influence of isolated colored pixels. The script reads the public MP4 directly and can export every frame's bounds as a CSV. [19, 1]
+
+![Projected shirt width in one selected physical spread](figures/projected_spread.png)
+
+**Figure 8.** Projected shirt width in one selected physical spread. Vertical lines mark the central 90% horizontal bounds of the selected pixels. In panel C the solid curve uses a blue excess of 20 digital levels; the upper dashed and lower dotted curves use 12 and 28. The horizontal axis counts exported frames in playback order. [1, 19]
+
+Across the 94 exported frames, the central width rose from 141 to 251 pixels, peaked at 273 and then narrowed before the clip ended. Thresholds of 12 and 28 gave endpoints of 144 to 254 and 137 to 247 pixels, respectively. Thus the net change was 110 pixels at all three cutoffs. The independent jaw telemetry rose by 166 mm over the selected interval. Perspective, rotation and folds affect the image width, so it measures apparent lateral spread in this fixed view. Re-encoded frames all belong to the same selected sequence. A test of retention across starts would need separate attempts recorded from acquisition through release. [1, 19]
+
 ## FoldNet++ adaptation and event-conditioned validation
 
 The six-embodiment pretrained FoldNet++ weights were adapted to fixed and wrist views using two RTX 4090 GPUs. Data preparation identified 916 full demonstrations and 282 entries providing partial grasp supervision. The native-speed panel contains seven held-out recordings, 48 demonstrations and 291 observations, of which 189 qualify for timing. A 32-step forecast at 20 Hz spans 1.6 s. Closures within ±100 ms match the demonstrated event. F1 is computed separately for each jaw. [12, 13]
@@ -199,9 +209,9 @@ The six-embodiment pretrained FoldNet++ weights were adapted to fixed and wrist 
 
 ![Bilateral lift-motion agreement on 20 demonstrations selected for positive ground-truth motion](figures/evaluation.png)
 
-**Figure 8.** Bilateral lift-motion agreement on 20 demonstrations selected for positive ground-truth motion. Both predicted jaws must stay closed and both fingertips must sustain at least 2 cm of rise above their reference height for 0.2 s. [13]
+**Figure 9.** Bilateral lift-motion agreement on 20 demonstrations selected for positive ground-truth motion. Both predicted jaws must stay closed and both fingertips must sustain at least 2 cm of rise above their reference height for 0.2 s. [13]
 
-Between epochs 8 and 10, the right jaw's mean closure delay dropped from 635 to 237 ms while the mean left and right position errors rose by 4.7 and 6.7 mm (Table VII). Between epochs 10 and 11, mean F1 scarcely changed, although the two jaws moved in opposite directions and the number of sustained-rise matches increased from 10 to 13. All ten earlier matches were retained (Fig. 8). The timing average can therefore conceal both arm-specific change and a change in bimanual sequence agreement. Playback speed and training duration changed together, precluding attribution to either alone. [13]
+Between epochs 8 and 10, the right jaw's mean closure delay dropped from 635 to 237 ms while the mean left and right position errors rose by 4.7 and 6.7 mm (Table VII). Between epochs 10 and 11, mean F1 scarcely changed, although the two jaws moved in opposite directions and the number of sustained-rise matches increased from 10 to 13. All ten earlier matches were retained (Fig. 9). The timing average can therefore conceal both arm-specific change and a change in bimanual sequence agreement. Playback speed and training duration changed together, precluding attribution to either alone. [13]
 
 ## Discussion
 
@@ -213,7 +223,9 @@ The full-chain physical evidence comes from one setup and one demonstrator. The 
 
 ### A discriminating next experiment
 
-A prospective comparison would assign matched initial cloth layouts to both policies and balance checkpoint order within layout. Each attempt should have a start identifier, termination reason and unedited outcome recording. Separate labels for initial acquisition, bilateral retention, increase in spread, release and post-release flatness would show whether a gain in early contact survives to task completion. Independent image annotation could be paired with telemetry to resolve disputed contacts. This design is proposed. It adds no trials to the present record.
+The decisive comparison is between two matched training conditions: marker-plus-IMU interpolation and the fused trajectory labels. Train both from the same human episodes using common valid time windows, unchanged images, jaw labels, backbone, initialization, compute budget and checkpoint-selection rule. Holding the windows fixed tests label quality; a second comparison allowing the extra recovered frames would test coverage. Keep camera placement and arm/jaw timing fixed for both controllers.
+
+For a future physical test, photograph and recreate each starting cloth layout, randomize the order of the two policies within the pair, and record every attempt from before the first command through release or stop. A proposed primary outcome is visible bilateral acquisition followed by a 100 mm increase in jaw separation with fabric retained at both jaws for one second. A missed acquisition is a failure of that endpoint. Record release, post-release flatness, stops and visually indeterminate trials separately. A reviewer blinded to policy identity could score the fixed-view clips alongside synchronized jaw telemetry. Report the four paired outcomes (both, fused only, interpolation only, neither) and the indeterminate pairs. The difference between the two discordant counts divided by the number of scorable pairs estimates the paired difference on those layouts. No such physical comparison was recorded in this study.
 
 ## Conclusion
 
@@ -221,7 +233,7 @@ Calibrated wearable demonstrations supported physical bimanual spreading and exp
 
 ## Data and code availability
 
-Selected media, calibration procedures, dated evaluation tables and the LaTeX manuscript are public. Access to the training implementation may be requested through the repository. [1, 3, 13]
+The width measurement can be rerun on the released video with Python and FFmpeg. The marker-withholding errors are reported from the experiment records; the per-frame 3-D reference and estimate arrays for that comparison are not included in the release. Calibration procedures, dated evaluation tables and the LaTeX manuscript accompany the video. [19, 4] Access to the training implementation may be requested through the repository. [1, 3, 13]
 
 ## References
 
@@ -260,3 +272,5 @@ Selected media, calibration procedures, dated evaluation tables and the LaTeX ma
 17. [J. H. Lee, “Rebuilt collection and corrected deployment input,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/main/docs/status_2026-11-28.md)
 
 18. [J. H. Lee, “Table height, state representation and wrist identity tests,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/main/docs/status_2026-11-23.md)
+
+19. [J. H. Lee, “Pixel-width analysis of the released dual-arm spread clip,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/main/report/measure_spread.py)
