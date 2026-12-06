@@ -33,8 +33,7 @@ tags plus the table plane (`laundry_tracking.calib.robot_cam_from_anchors`).
    more than 10 cm from a visible marker.
 3. **Fusion** (one least-squares problem per demo): point tracks + markers as anchors + a constant bias; IMU acceleration
    only inside gaps. Rotation comes from the markers and the gyro.
-4. Accuracy is measured by hiding markers that were actually visible: median **16 mm (left) / 19 mm (right)** on
-   held-out takes (markers alone: ≈ 42 mm).
+4. Matched hidden-marker references gave linear interpolation versus fusion of 102.49 versus 15.89 mm on the left and 111.67 versus 18.86 mm on the right. [Frame-weighted demonstration medians](../report/evidence/README.md#hidden-marker-reconstruction)
 
 ![GOLD demo: jaw-tip paths by source](../media/flatten_gold_trajectory_sources.gif)
 

@@ -124,10 +124,12 @@ could not see. This motivated the marker rig with 1–4 mm error.
 **Pose from point tracking + markers + IMU.** Accuracy is measured by hiding markers that were actually visible and
 comparing the estimate with them, on takes not used for tuning.
 
-| source | hidden-marker error, median |
-|---|---|
-| markers + IMU interpolation | ≈ 42 mm |
-| point tracking + marker anchors + IMU in gaps | 16 mm (left) / 19 mm (right) |
+| Position estimate | Left (5,791 hand-frames) | Right (1,171 hand-frames) |
+|---|---:|---:|
+| Linear interpolation of visible tag positions | 102.49 mm | 111.67 mm |
+| CoTracker3, depth, marker anchors and IMU in gaps | 15.89 mm | 18.86 mm |
+
+Both rows use the same masked references in 30 demonstrations from two held-out takes. Values are within-demonstration medians weighted by the number of eligible frames. The previous approximately 42 mm comparator could not be reproduced on this panel. [Methods, alternative pooling and evidence files](../report/evidence/README.md#hidden-marker-reconstruction)
 
 **Dataset.** 318 flattening demonstrations, 300 successful. Grades for the first 139: 133 GOLD / 5 SILVER / 1 REJECT
 (GOLD: ≥ 95 % tracked, no gap over 1 s, ≤ 5 % of frames with hidden-marker error above 10 cm, no long error burst,

@@ -9,7 +9,7 @@ I adapted two HandUMI grippers to record human hand motion and jaw opening, cali
 <a id="research-progression"></a>
 ## How I tested the contact pipeline
 
-- **Recovering a hidden fingertip.** I fitted a rigid gripper to the depth-lifted points so I could keep estimating the jaw tip when a tag disappeared. I then withheld visible AprilTags on independent takes and compared my estimates with the concealed positions. Median error fell from about 42 mm with interpolation to 16 mm on the left and 19 mm on the right. [Reconstruction and held-out test](docs/results.md) · [Tag-free collection and return to tags](docs/status_2026-11-26.md)
+- **Recovering a hidden fingertip.** I fitted a rigid gripper to the depth-lifted points so I could keep estimating the jaw tip when a tag disappeared. I then withheld visible AprilTags on independent takes and compared my estimates with the concealed positions. Rechecking the same withheld reference frames gave **102.49→15.89 mm on the left** and **111.67→18.86 mm on the right** from linear interpolation to fusion. Each number averages demonstration medians, weighted by frame count. [Matched errors and denominators](report/evidence/README.md#hidden-marker-reconstruction) [Reconstruction and held-out test](docs/results.md) · [Tag-free collection and return to tags](docs/status_2026-11-26.md)
 - **Finding a missed grasp on the robot.** I replayed the same plan twice and compared the human reference, commanded joints and measured joints. Replays agreed to about 1 mm, yet the jaws closed on the table after the shirt was moved. I also measured command delays separately on each arm and jaw. [Replay measurements](docs/results.md) · [Timing experiment](docs/status_2026-11-12.md)
 - **Testing what each wrist camera contributes.** After observing arm confusion on hardware, I swapped the wrist images on three fixed human inputs. The X-VLA forecast changed by 0–1 mm, versus 18–62 mm when both views were greyed. I then tested a policy with wrist features assigned to each arm. [Wrist experiment](docs/status_2026-11-18.md) · [State and table-height checks](docs/status_2026-11-23.md)
 - **Following contact on hardware.** The sequence progressed from one sleeve to a bilateral spread. The December video pairs physical cloth motion with jaw separation. The FoldNet++ evaluations below score predictions on held-out human demonstrations. [Filmed trials](media/README.md) · [December evaluation](docs/status_2026-12-06.md)
@@ -32,11 +32,17 @@ python3 report/measure_spread.py --csv spread_by_frame.csv
 
 Two earlier replays show why the video matters. With the shirt 15–20 cm farther away than in the demonstration, the jaws closed on the table. In a separate replay they caught and dragged an edge. [Miss, run 195745](media/replay2_195745_shirt_far_robot_time_94s_v2.mp4) · [Edge caught, run 200335](media/replay3_200335_shirt_moved_robot_time_94s_v2.mp4)
 
+## What can be judged in the 215 physical runs?
+
+Nine distinct runs show the garment initially free, acquisition at both jaws, and fabric moving with both jaws while their measured separation increased by at least 100 mm for at least one second. The 215-run screen identified 125 kinematic candidates; selected contact windows in all 125 were checked against the global and both wrist views. The 82 runs below the motion criterion could still contain a grasp, and eight had only one saved image. Later attempts in a run and momentary releases between images were not exhaustively observable. The nine are documented occurrences across mixed policies and layouts. [Per-run evidence, criteria and counts](report/evidence/README.md#physical-runs)
+
+The representative recording is R211. After acquisition, 88 joint samples showed at least 108.68 mm of additional separation for 4.665 s. Camera exposures in this hold were at most 0.667 s apart. [Watch the released spread](media/bimanual_spread_20261204_175332.mp4)
+
 ## December evaluation
 
 | Evidence | Result |
 |---|---|
-| Physical DiT deployment | 215 distinct runs from 29 November through 4 December had video, a run summary and transmitted commands. Starting conditions varied and task outcomes were unscored. |
+| Physical DiT deployment | 215 distinct runs from 29 November through 4 December had video, a run summary and transmitted commands. Joint telemetry admitted 125 runs for a 100 mm, one-second spread, ruled out that recorded movement in 82, and eight recordings had one saved frame. [Retrospective review](report/evidence/README.md#physical-runs) |
 | DiT trajectory prediction | On 1,882 starting frames from 48 held-out demonstrations, epoch 47 had higher jaw-close F1 (0.490 vs 0.467), while epoch 55 had lower mean fingertip error (43.62 vs 44.26 mm). The clip uses epoch 55. |
 | FoldNet++ on human demonstrations | Epoch 11 predicted a sustained 2 cm rise of both closed jaws on 13 of 20 selected positive demonstrations, up from 10 at epoch 10. This measures predicted motion on human data. |
 
@@ -109,7 +115,7 @@ Measured in October and November 2026 on one setup with one demonstrator. Full t
 | Jaw height at grasp | after allowing finger contact, jaws close 14–16 mm (right) / 5–19 mm (left) above the table (human ≈10 mm), within 2–8 mm of the commanded position |
 | Folding like the human | **not achieved / not yet.** In the best run the jaws caught the shirt edge and dragged it; no success rate is reported |
 | Wrist-camera SLAM as pose source | **rejected.** MASt3R-SLAM kept 19–48 % of frames (0–38 % around grasps); ORB-SLAM3 mono-inertial scale diverged |
-| Point tracking (CoTracker) + markers + IMU (10-24/25) | hidden-marker error on held-out takes: median 16 mm (left) / 19 mm (right); markers alone ≈ 42 mm |
+| Point tracking (CoTracker) + markers + IMU (10-24/25) | matched withheld frames, linear interpolation → fusion (mm): left 102.49 → 15.89, right 111.67 → 18.86; [frame-weighted demonstration medians](report/evidence/README.md#hidden-marker-reconstruction) |
 | Flattening dataset (10-26/27) | 300 successful demos of 318; of the first 139 graded, 133 GOLD / 5 SILVER / 1 REJECT |
 | Labels before vs after IK (10-26) | first 139 demos (≈123k arm-frames): IK → FK moves the target by p95 ≈ 58 mm at grasps (53 mm overall); 20.3 % of frames need a large IK correction, 0.8 % are out of reach |
 | Label table clearance (10-29) | lifted 44 % of label frames, median 27 mm (max 65) — removed; label F = fused human jaw tip (gripper axes, 0.25 s smoothing), no lift or clamp |
