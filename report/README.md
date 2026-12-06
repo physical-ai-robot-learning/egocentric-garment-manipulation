@@ -4,6 +4,6 @@ Jeong Hwan Lee · 6 December 2026
 
 [Download the English paper (PDF)](report_en.pdf) · [Read online](report_en.md) · [LaTeX source](report_en.tex)
 
-9 pages of main text, including 5 figures and 6 tables, followed by one page of references. The references link directly to the research literature and archived experiment records.
+Six pages including references, with 6 figures and 7 tables. The paper uses the two-column IEEEtran conference format. To build the PDF, run `tectonic report_en.tex` from this directory.
 
 [Project overview](../README.md) · [Earlier English editions](archive/)

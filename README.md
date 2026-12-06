@@ -1,10 +1,20 @@
 # Learning to grasp and spread a T-shirt with two robot arms
 
-I use wearable human demonstrations to teach two reBot B601-DM arms when to close their jaws and how to move together. The fixed-camera clip below shows a DiT policy holding opposite sides of a blue T-shirt and spreading the fabric. [Paper on contact timing and bimanual spreading (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
+I adapted two HandUMI grippers to record human hand motion and jaw opening, calibrated them to a pair of reBot arms, and trained policies to grasp and spread a T-shirt. The hard part was measuring the hand at the instant it touched cloth: the wrist camera often lost the scene precisely then. [Contact timing and bimanual spreading (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
 
 [![Two real reBot grippers holding a blue T-shirt as the fabric stretches between them](media/bimanual_spread_20261204_175332.gif)](media/bimanual_spread_20261204_175332.mp4)
 
 **Physical robot, 4 December 2026.** Both sides of the shirt move with the grippers as the measured distance between the jaw tips increases from **269 to 435 mm**. The continuous clip plays at 4× capture speed. It ends during the spread. [Play MP4](media/bimanual_spread_20261204_175332.mp4) · [Recording and timing](media/README.md#bimanual-spread-on-4-december-2026)
+
+<a id="research-progression"></a>
+## How I tested the contact pipeline
+
+- **Recovering a hidden fingertip.** I combined fixed-camera point tracks and depth with wrist IMUs. On frames where a marker gave a known position, I withheld that marker and compared estimates. Median error fell from about 42 mm with interpolation to 16 mm on the left and 19 mm on the right. [Reconstruction and held-out test](docs/results.md) · [Tag-free collection and return to tags](docs/status_2026-11-26.md)
+- **Finding a missed grasp on the robot.** I replayed the same plan twice and compared the human reference, commanded joints and measured joints. Replays agreed to about 1 mm, yet the jaws closed on the table after the shirt was moved. I also measured command delays separately on each arm and jaw. [Replay measurements](docs/results.md) · [Timing experiment](docs/status_2026-11-12.md)
+- **Testing what each wrist camera contributes.** After observing arm confusion on hardware, I swapped the wrist images on three fixed human inputs. The X-VLA forecast changed by 0–1 mm, versus 18–62 mm when both views were greyed. I then tested a policy with wrist features assigned to each arm. [Wrist experiment](docs/status_2026-11-18.md) · [State and table-height checks](docs/status_2026-11-23.md)
+- **Following contact on hardware.** The sequence progressed from one sleeve to a bilateral spread. The December video pairs physical cloth motion with jaw separation. The FoldNet++ evaluations below score predictions on held-out human demonstrations. [Filmed trials](media/README.md) · [December evaluation](docs/status_2026-12-06.md)
+
+The wearable mechanism is BrikHMP18’s HandUMI. My modifications and calibration are documented in [Hardware and attribution](#hardware-and-attribution).
 
 ## December evaluation
 
@@ -21,15 +31,6 @@ I use wearable human demonstrations to teach two reBot B601-DM arms when to clos
 [Pipeline](#pipeline) · [Results](#results) · [What changed and why (short decision log)](#what-changed-and-why-short-decision-log) · [Experiments through 28 November](#experiments-through-28-november) · [Earlier evaluation on 6 December](#earlier-evaluation-on-6-december)
 
 [Hardware and attribution](#hardware-and-attribution) · [What is in this repository](#what-is-in-this-repository) · [Code availability](#code-availability) · [License, acknowledgements, citation](#license-acknowledgements-citation)
-
-## Research progression
-
-| Question | Experiment and consequence |
-|---|---|
-| Does the reconstructed action reach the intended contact point? | A timestamp-aligned human/robot replay exposed offsets in the modeled jaw tips, arm mount and joint zero. Repeated trajectories could agree to approximately 1 mm and still close on bare table when the shirt moved. This motivated testing feedback policies on displaced cloth. [Replay measurements](docs/results.md) |
-| Which camera can still see a grasp? | Wrist SLAM became unreliable near fabric. Fixed-view point tracking, depth, tag anchors and IMU gap filling gave labels in the robot frame. A tag-free variant and the later return to tags tested the trade-off between collection convenience and label quality. [Reconstruction](docs/pipeline.md) · [Collection restart](docs/status_2026-11-26.md) |
-| Does better prediction survive deployment? | A wrist-view swap barely changed one X-VLA checkpoint despite lower held-out position error. Binding wrist features to arms, checking table height and calibrating arm/jaw delays exposed different causes of missed contact. [Wrist study](docs/status_2026-11-18.md) · [Table and arm tests](docs/status_2026-11-23.md) |
-| What transfers to two-handed cloth motion? | The sequence progressed from a single-sleeve pinch to filmed bilateral spreading. The December audit separates transmitted hardware runs from FoldNet++ timing and lift-motion predictions. [Filmed trials](media/README.md) · [December evaluation](docs/status_2026-12-06.md) |
 
 ## Pipeline
 
