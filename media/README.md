@@ -1,5 +1,13 @@
 # Media
 
+## Bimanual spread on 4 December 2026
+
+[Play the cropped, silent MP4](bimanual_spread_20261204_175332.mp4) · [Animated preview](bimanual_spread_20261204_175332.gif)
+
+Run `dit_go_20261204_175332` used DiT checkpoint `048675` (epoch 55). It was selected from 85 recorded physical runs that day for continuous visible contact on both sides of the shirt as the arms moved apart. The measured tool-center-point separation increased from 269 to 435 mm. The clip begins with fabric already in both jaws and ends during the spread.
+
+Frames 33 through 58 correspond to 3.30–5.90 s of the original UI recording and about 19.73–34.53 s on the deployment log clock. The export uses camera exposure times to play at 4× real time (3.92 s, 24 fps). Only the fixed-camera work surface is shown. This selected interval has no scored release, final flatness or fold.
+
 Clips and photos of the real setup, cut from the project's own recordings by the author. Take / run numbers in the
 file names are recording timestamps (HHMMSS). "human time" = shown at the demonstrator's speed (33 s demo), "robot time" =
 shown at the replay speed (94 s at 0.35×).
