@@ -9,12 +9,22 @@
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 · **[테크니컬 리포트 (PDF, 영문 11-28)](report/report_en.pdf)** ([한국어 11-02](report/report_ko.pdf)) · [이전 버전](report/archive/)
 · [자세한 결과](docs/results.md) · [프로젝트 이력](docs/history_ko.md) · [파이프라인](docs/pipeline_ko.md)
-· [English README](README.md) · [출처](ATTRIBUTION.md) · [코드 공개](#코드-공개) · 기준일: 2026-11-28
+· [English README](README.md) · [출처](ATTRIBUTION.md) · [코드 공개](#코드-공개) · 기준일: 2026-12-06
 
 ![사람 vs 로봇 재생](media/human_vs_robot_replay_large.gif)
 
 *사람 시연(왼쪽) vs 변환한 궤적의 로봇 재생(오른쪽). 같은 고정 카메라, 하나의 시계로 맞췄고 사람 속도로 보여 줍니다. 막대는
 로봇 집게 명령입니다.*
+
+## 2026년 12월 6일 실물 로봇과 정책 평가
+
+**실물 reBot에서는** 11월 29일부터 12월 4일까지 DiT가 명령을 보낸 실행 215건을 영상·실행 요약·송신 기록으로 확인했습니다.
+운영자가 중간에 멈춘 실행이 포함돼 있고, 매번 옷을 집었는지 채점하지 않아 성공률은 미집계입니다.
+앞선 실험에서 왼쪽 집게가 소매를 잡아당기는 장면은 공개 영상에서 볼 수 있습니다. [실물 로봇 영상](media/pinching_robot_20261102_113704.mp4)
+
+**학습에 쓰지 않은 사람 시연에서는** 양손 집게를 닫고 두 손끝을 2cm 이상 들어 올린 시연 20개를 골라 FoldNet++의 예측을 비교했습니다.
+같은 장면에서 해당 동작을 재현한 예측은 8에폭 4개, 9에폭 9개, 10에폭 10개였습니다. 실제 천의 파지와 리프트는 별도 실기 평가가 필요합니다.
+[12월 평가 조건·양손 닫힘 F1·날짜별 실기 기록](docs/status_2026-12-06.md)
 
 ## 현재 상태 (2026년 11월 28일)
 

@@ -11,12 +11,23 @@ Part of **[physical-ai-robot-learning](https://github.com/physical-ai-robot-lear
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 · **[Technical Report (PDF, 11-28)](report/report_en.pdf)** ([한국어, 11-02](report/report_ko.pdf)) · [earlier versions](report/archive/)
 · [Detailed results](docs/results.md) · [Project history](docs/history.md) · [Pipeline](docs/pipeline.md)
-· [한국어 README](README_ko.md) · [Attribution](ATTRIBUTION.md) · [Code availability](#code-availability) · status: 2026-11-28
+· [한국어 README](README_ko.md) · [Attribution](ATTRIBUTION.md) · [Code availability](#code-availability) · status: 2026-12-06
 
 ![human vs robot replay](media/human_vs_robot_replay_large.gif)
 
 *Human demonstration (left) vs. robot replay of the converted trajectory (right). Same fixed camera, aligned on one
 clock, shown at the human's speed; the bar shows the robot jaw commands.*
+
+## Physical robot and policy evaluation · 6 December 2026
+
+**On hardware**, 215 DiT runs from 29 November through 4 December have a video, a run summary and a command log.
+Operators stopped many runs and grasp outcomes were unscored. For a filmed example of contact, the earlier sleeve
+test shows the robot closing its left jaw on the garment and pulling it. [Physical robot clip](media/pinching_robot_20261102_113704.mp4)
+
+**On held-out human demonstrations**, a FoldNet++ fine-tune reproduced a sustained 2 cm rise of both closed grippers
+in 10 of 20 selected examples at epoch 10, up from 4 of 20 at epoch 8. These are predicted fingertip motions.
+The experiments also compare when each jaw closes and how closely each hand follows its demonstrated trajectory.
+[December results, evaluation criteria and hardware run counts](docs/status_2026-12-06.md)
 
 ## Status (28 November 2026)
 

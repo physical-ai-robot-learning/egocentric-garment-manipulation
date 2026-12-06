@@ -1,6 +1,6 @@
 # Results
 
-> **Snapshot of 27 October 2026.** This page describes the state of 27 October; see [history.md](history.md#current-vs-superseded) (README §8 before 11-05) and [docs/status_2026-11-05.md](status_2026-11-05.md) for the current state. Lines that are out of date are annotated *(11-01: …)* rather than rewritten.
+> **Snapshot of 27 October 2026.** This page describes the state of 27 October; see the [6 December evaluation and physical run inventory](status_2026-12-06.md) for later policy results, and the [project history](history.md#current-vs-superseded) for changes to the pipeline. Lines that are out of date are annotated *(11-01: …)* rather than rewritten.
 
 All results are from one physical setup (two low-cost 6-DoF arms, one fixed RGB-D camera, two hand-worn grippers) and
 one demonstrator, measured in October 2026. They are reported as measured, including failures. No success rate is
