@@ -1,7 +1,9 @@
-# Technical report
+# Contact Timing and Bimanual Spreading in Garment Policies Learned from Wearable Demonstrations
 
-[Download the manuscript (PDF)](report_en.pdf) · [Read online](report_en.md) · [LaTeX source](report_en.tex)
+Jeong Hwan Lee · 6 December 2026
 
-The 6 December 2026 English manuscript has 2 pages of main text, figures and tables, followed by one page of references. The individual citations link to primary research and the original experiment records.
+[Download the English paper (PDF)](report_en.pdf) · [Read online](report_en.md) · [LaTeX source](report_en.tex)
+
+9 pages of main text, including 5 figures and 6 tables, followed by one page of references. The references link directly to the research literature and archived experiment records.
 
 [Project overview](../README.md) · [Earlier English editions](archive/)

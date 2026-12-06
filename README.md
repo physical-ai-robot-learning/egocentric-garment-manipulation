@@ -1,6 +1,6 @@
 # Learning to grasp and spread a T-shirt with two robot arms
 
-I use wearable human demonstrations to teach two reBot B601-DM arms when to close their jaws and how to move together. The fixed-camera clip below shows a DiT policy holding opposite sides of a blue T-shirt and spreading the fabric. [Technical report (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
+I use wearable human demonstrations to teach two reBot B601-DM arms when to close their jaws and how to move together. The fixed-camera clip below shows a DiT policy holding opposite sides of a blue T-shirt and spreading the fabric. [Paper on contact timing and bimanual spreading (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
 
 [![Two real reBot grippers holding a blue T-shirt as the fabric stretches between them](media/bimanual_spread_20261204_175332.gif)](media/bimanual_spread_20261204_175332.mp4)
 
