@@ -307,5 +307,5 @@ GOLD-281 + 서보 라벨 시연 48개로 파인튜닝한 펴기 정책(라벨 F,
 * **CoTracker3**: 고정 카메라의 점 추적.
 * **Pink** on **Pinocchio**: 미분 IK. **ResNet-18** / **ImageNet**: 집게 분류기 backbone.
 
-전체 참고 문헌은 [테크니컬 리포트](../report/report_ko.pdf)에,
+전체 참고 문헌은 [테크니컬 리포트](../report/report_en.pdf)에,
 라이선스와 출처는 [ATTRIBUTION.md](../ATTRIBUTION.md)에 있습니다.

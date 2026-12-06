@@ -1,6 +1,6 @@
 # 양손 옷 다루기를 위한 egocentric 사람 시연
 
-> 이전 개요와 실험 당시의 기록입니다. [현재 개요](README_ko.md) · [현재 보고서](report/report_ko.pdf)
+> 이전 개요와 실험 당시의 기록입니다. [현재 개요](README_ko.md) · [현재 보고서](report/report_en.pdf)
 
 손에 끼는 평행 집게(HandUMI)로 녹화한 사람의 티셔츠 시연을 양팔 로봇(**reBot B601-DM**)의 베이스 좌표에서 로봇이 할 수 있는
 집게 끝 궤적과 학습 라벨로 변환합니다. 먼저 데이터 전체를 끝까지 시험하기 위해 open-loop로 재생하고, 그다음 티셔츠 펴기·접기
@@ -9,7 +9,7 @@
 **[physical-ai-robot-learning](https://github.com/physical-ai-robot-learning)**의 Physical AI / 로봇 학습 프로젝트 중 하나입니다.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
-· **[테크니컬 리포트 (PDF, 영문 11-28)](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_en.pdf)** ([한국어 11-02](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_ko.pdf)) · [이전 버전](report/archive/)
+· **[테크니컬 리포트 (PDF, 영문 11-28)](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_en.pdf)** · [이전 버전](report/archive/)
 · [자세한 결과](docs/results.md) · [프로젝트 이력](docs/history_ko.md) · [파이프라인](docs/pipeline_ko.md)
 · [English README](README.md) · [출처](ATTRIBUTION.md) · [코드 공개](#코드-공개) · 기준일: 2026-12-06
 
@@ -199,7 +199,7 @@ CoTracker 공백 구간의 IMU 회전. 왼쪽은 고정 카메라, 오른쪽은 
 ## 결과
 
 2026년 10월과 11월, 장치 하나와 시연자 한 명으로 측정했습니다. 전체 표와 지표 정의: [docs/results.md](docs/results.md)(영어)와
-[테크니컬 리포트](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_ko.pdf). 11-05·11-07 숫자: 상태 노트 [11-05](docs/status_2026-11-05.md), [11-07](docs/status_2026-11-07.md)(영문). 리포트 뒤: [11-12](docs/status_2026-11-12.md), [11-16](docs/status_2026-11-16.md), [11-18](docs/status_2026-11-18.md), [11-23](docs/status_2026-11-23.md), [11-26](docs/status_2026-11-26.md), [11-27](docs/status_2026-11-27.md), [11-28](docs/status_2026-11-28.md).
+[테크니컬 리포트](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_en.pdf). 11-05·11-07 숫자: 상태 노트 [11-05](docs/status_2026-11-05.md), [11-07](docs/status_2026-11-07.md)(영문). 리포트 뒤: [11-12](docs/status_2026-11-12.md), [11-16](docs/status_2026-11-16.md), [11-18](docs/status_2026-11-18.md), [11-23](docs/status_2026-11-23.md), [11-26](docs/status_2026-11-26.md), [11-27](docs/status_2026-11-27.md), [11-28](docs/status_2026-11-28.md).
 
 | 단계 | 결과 |
 |---|---|

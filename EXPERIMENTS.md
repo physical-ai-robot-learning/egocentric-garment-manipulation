@@ -11,7 +11,7 @@ Part of **[physical-ai-robot-learning](https://github.com/physical-ai-robot-lear
 
 ![ci](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/actions/workflows/ci.yml/badge.svg)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
-· **[Technical Report (PDF, 11-28)](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_en.pdf)** ([한국어, 11-02](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_ko.pdf)) · [earlier versions](report/archive/)
+· **[Technical Report (PDF, 11-28)](https://github.com/physical-ai-robot-learning/egocentric-garment-manipulation/blob/0c5c1cf332a24e3f55087c6b646f0dd979b37018/report/report_en.pdf)** · [earlier versions](report/archive/)
 · [Detailed results](docs/results.md) · [Project history](docs/history.md) · [Pipeline](docs/pipeline.md)
 · [한국어 README](README_ko.md) · [Attribution](ATTRIBUTION.md) · [Code availability](#code-availability) · status: 2026-12-06
 
