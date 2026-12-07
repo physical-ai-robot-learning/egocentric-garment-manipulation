@@ -1,10 +1,10 @@
 # Contact Timing and Bimanual Spreading in Garment Policies Learned from Wearable Demonstrations
 
-Jeong Hwan Lee · Technical report · 6 December 2026
+Jeong Hwan Lee · Technical report · 7 December 2026
 
 ## Abstract
 
-When a wrist camera fills with cloth at contact, the training target can disappear just as the robot needs to close its jaws. I instrumented two HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms, and recovered the demonstrated jaw-tip paths with CoTracker3, aligned depth, AprilTag anchors and wrist IMUs during tracking gaps. On identical withheld marker frames, interpolation and fusion errors were 102.5 and 15.9 mm on the left, and 111.7 and 18.9 mm on the right (frame-count-weighted demonstration medians). Physical replay exposed a second error: the jaws moved 107–115 ms later than their respective arms. In a selected rollout of a learned policy, measured jaw separation increased from 269 to 435 mm while the shirt's projected width increased from 141 to 251 pixels. The clip supports a local observation of spreading. In 215 archived deployments, the kinematic screen identified 125 candidates. Review of their recorded intervals confirmed bilateral acquisition and a retained spread of at least 100 mm for one second in nine distinct runs. A matched physical comparison of training labels remains open.
+When a wrist camera fills with cloth at contact, the training target can disappear just as the robot needs to close its jaws. I instrumented two HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms, and recovered the demonstrated jaw-tip paths with CoTracker3, aligned depth, AprilTag anchors and wrist IMUs during tracking gaps. On identical withheld marker frames, interpolation and fusion errors were 102.5 and 15.9 mm on the left, and 111.7 and 18.9 mm on the right (frame-count-weighted demonstration medians). Physical replay exposed a second error: the jaws moved 107–115 ms later than their respective arms. In a selected rollout of a learned policy, measured jaw separation increased from 269 to 435 mm while the shirt's projected width increased from 141 to 251 pixels. The clip supports a local observation of spreading. In 215 archived deployments, the kinematic screen identified 125 candidates. Review of their recorded intervals confirmed bilateral acquisition and a retained spread of at least 100 mm for one second in nine distinct runs. The event recurred in separate recordings at two training steps. Transfer to held-out starting layouts remains untested.
 
 **Keywords.** Bimanual manipulation · deformable objects · imitation learning · contact timing
 
@@ -211,7 +211,16 @@ For a positive observation, the recording must show a free garment, each gripper
 
 All 125 kinematic candidates received synchronized global and bilateral wrist-image review of selected windows. Twelve initially selected recordings yielded seven visible bilateral acquisitions followed by the verified spread. In the other 113 candidates, 2,309 of 14,446 saved frame times were inspected; all frames were covered in 18 runs. Two further runs met the same endpoint. In 95 the inspected attempt did not meet it, and in 16 the evidence was indeterminate. In the first 12, three additional clips showed the cloth following both jaws with uncertain acquisition timing or regrasp, and two showed a missing or lost contact in the inspected window. An unsuccessful interval does not classify later attempts in the same run. [15]
 
-Nine distinct recorded runs therefore contain evidence of bilateral acquisition and retained spreading under this rule. One was recorded on 3 December and eight on 4 December. The two additional verified intervals were R103 (minimum gain 162.56 mm for 1.725 s) and R156 (103.73 mm for 3.381 s). Review was retrospective, unblinded and targeted to recorded windows; it cannot supply a per-policy success rate. Temporary releases between saved exposures can be missed. [15]
+Nine recordings met the endpoint across seven of 24 logged DiT steps. One was recorded on 3 December (R103, 162.56 mm for 1.725 s), and eight on 4 December. At two step labels the event recurred in separate recordings on 4 December. Step 038055 had 16 archived runs, of which 11 passed the kinematic screen. Both confirmed holds at this step had camera gaps below one second. Step 027200 had eight runs, all kinematically eligible. Its two confirmed holds had sparser images. R153 required reacquisition and R156 released the cloth immediately after the scored hold. Across the archive, four of nine confirmed recordings retained support under a maximum one-second camera-gap criterion. The logs identify the training step but do not specify a photographed starting layout or its training-set membership. Window selection was retrospective and unblinded. [15]
+
+**Table VIII. Repeated physical observations at the same training step.** Gain is the minimum increase in jaw separation during the verified hold. Gap is the longest interval between saved fixed-camera exposures during that hold. [15]
+
+| Step | Run | Gain (mm) | Hold (s) | Gap (s) |
+|---|---|---:|---:|---:|
+| 038055 | R153 | 122.11 | 8.415 | 0.535 |
+| 038055 | R156 | 103.73 | 3.381 | 0.868 |
+| 027200 | R182 | 106.62 | 6.373 | 1.603 |
+| 027200 | R183 | 120.29 | 3.288 | 2.168 |
 
 The primary filmed example is R211 in the anonymized ledger. After both contacts were visible, its measured gain remained at least 108.68 mm for 4.665 s over 88 high-rate samples. The largest gap between saved images during this hold was 0.667 s. This evidence extends the published crop by including the archived approach. Camera evidence of retention is limited to the recorded exposures; high-rate telemetry verifies separation between them. [15, 1]
 
@@ -229,7 +238,7 @@ Across the 94 exported frames, the central width rose from 141 to 251 pixels, pe
 
 The six-embodiment pretrained FoldNet++ weights were adapted to fixed and wrist views using two RTX 4090 GPUs. Data preparation identified 916 full demonstrations and 282 entries providing partial grasp supervision. The native-speed panel contains seven held-out recordings, 48 demonstrations and 291 observations, of which 189 qualify for timing. A 32-step forecast at 20 Hz spans 1.6 s. Closures within ±100 ms match the demonstrated event. F1 is computed separately for each jaw. [12, 13]
 
-**Table VIII. Jaw timing and fingertip error.** Event timing and position on the native-speed panel. Left/right TCP errors are means in mm. The available comparison of position spans epochs 8–10. [13]
+**Table IX. Jaw timing and fingertip error.** Event timing and position on the native-speed panel. Left/right TCP errors are means in mm. The available comparison of position spans epochs 8–10. [13]
 
 | Epoch | F1 left | F1 right | Mean F1 | TCP left / right |
 | --- | --- | --- | --- | --- |
@@ -242,7 +251,7 @@ The six-embodiment pretrained FoldNet++ weights were adapted to fixed and wrist 
 
 **Figure 10.** Bilateral lift-motion agreement on 20 demonstrations selected for positive ground-truth motion. Both predicted jaws must stay closed and both fingertips must sustain at least 2 cm of rise above their reference height for 0.2 s. [13]
 
-Between epochs 8 and 10, the right jaw's mean closure delay dropped from 635 to 237 ms while the mean left and right position errors rose by 4.7 and 6.7 mm (Table VIII). Between epochs 10 and 11, mean F1 scarcely changed, although the two jaws moved in opposite directions and the number of sustained-rise matches increased from 10 to 13. All ten earlier matches were retained (Fig. 10). The timing average can therefore conceal both arm-specific change and a change in bimanual sequence agreement. Playback speed and training duration changed together, precluding attribution to either alone. [13]
+Between epochs 8 and 10, the right jaw's mean closure delay dropped from 635 to 237 ms while the mean left and right position errors rose by 4.7 and 6.7 mm (Table IX). Between epochs 10 and 11, mean F1 scarcely changed, although the two jaws moved in opposite directions and the number of sustained-rise matches increased from 10 to 13. All ten earlier matches were retained (Fig. 10). The timing average can therefore conceal both arm-specific change and a change in bimanual sequence agreement. Playback speed and training duration changed together, precluding attribution to either alone. [13]
 
 ## Discussion
 
@@ -254,9 +263,9 @@ The full-chain physical evidence comes from one setup and one demonstrator. The 
 
 ### A discriminating next experiment
 
-The decisive comparison is between two matched training conditions: marker-plus-IMU interpolation and the fused trajectory labels. Train both from the same human episodes using common valid time windows, unchanged images, jaw labels, backbone, initialization, compute budget and checkpoint-selection rule. Holding the windows fixed tests label quality; a second comparison allowing the extra recovered frames would test coverage. Keep camera placement and arm/jaw timing fixed for both controllers.
+The decisive comparison is between two matched training conditions: linear interpolation of available marker positions and the fused trajectory labels. Train both from the same human episodes using common valid time windows, unchanged images, jaw labels, backbone, initialization, compute budget and checkpoint-selection rule. Holding the windows fixed tests label quality; a second comparison allowing the extra recovered frames would test coverage. Keep camera placement and arm/jaw timing fixed for both controllers.
 
-For a future physical test, photograph and recreate each starting cloth layout, randomize the order of the two policies within the pair, and record every attempt from before the first command through release or stop. A proposed primary outcome is visible bilateral acquisition followed by a 100 mm increase in jaw separation with fabric retained at both jaws for one second. A missed acquisition is a failure of that endpoint. Record release, post-release flatness, stops and visually indeterminate trials separately. A reviewer blinded to policy identity could score the fixed-view clips alongside synchronized jaw telemetry. Report the four paired outcomes (both, fused only, interpolation only, neither) and the indeterminate pairs. The difference between the two discordant counts divided by the number of scorable pairs estimates the paired difference on those layouts. No such physical comparison was recorded in this study.
+For a future physical test, photograph and recreate each starting cloth layout, randomize the order of the two policies within the pair, and record every attempt from before the first command through release or stop. A proposed primary outcome is visible bilateral acquisition followed by a 100 mm increase in jaw separation with fabric retained at both jaws for one second. A missed acquisition is a failure of that endpoint. Record release, post-release flatness, stops and visually indeterminate trials separately. A reviewer blinded to policy identity could score the fixed-view clips alongside synchronized jaw telemetry. Report the four paired outcomes (both, fused only, interpolation only, neither) and the indeterminate pairs. The difference between the two discordant counts divided by the number of scorable pairs estimates the paired difference on those layouts. For a first-attempt pilot, the accompanying protocol balances policy order within each photographed layout and releases a blinded scoring sheet. The reference translation and orientation, reserved placements, and both weight digests must be frozen before deployment. There are no completed paired trials in this study. [Pilot protocol and scorer](evidence/paired_layouts.md)
 
 ## Conclusion
 

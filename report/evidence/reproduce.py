@@ -1,6 +1,6 @@
 """Summarize released run annotations and paired hidden-marker demo errors."""
 import csv
-from collections import Counter
+from collections import Counter, defaultdict
 from math import isfinite
 from pathlib import Path
 
@@ -46,14 +46,66 @@ def physical_counts():
     dense = [r["run"] for r in confirmed if float(r["largest_camera_hold_gap_s"]) <= 1]
     print("Of those, largest inter-image gap <=1 s:", ", ".join(dense))
     review = read_rows("physical_review_counts.csv")
-    outcomes = ["confirmed_endpoint", "bilateral_follow_acquisition_or_regrasp_uncertain",
-                "inspected_attempt_did_not_meet", "other_indeterminate"]
-    assert len(review) == 2 and int(review[0]["confirmed_endpoint"]) == len(confirmed)
-    assert sum(int(g["candidates"]) for g in review) == sum(r["spread_screen"] == "candidate_100mm_1s" for r in rows)
-    assert all(sum(int(g[k]) for k in outcomes) == int(g["candidates"]) for g in review)
-    print("All candidate intervals by reviewed outcome:",
-          {k: sum(int(g[k]) for g in review) for k in outcomes})
+    second_rows = read_rows("physical_second_pass.csv")
+    second = {r["run"]: r for r in second_rows}
+    candidates = [r for r in rows if r["spread_screen"] == "candidate_100mm_1s"]
+    pending = {r["run"] for r in candidates if r["review_scope"] == "sampled_global_overview"}
+    assert len(second_rows) == len(second) and pending == second.keys()
 
+    first_labels = {
+        "both_acquired_and_held_in_observed_images": "confirmed_endpoint",
+        "bimanual_cloth_follow_visible": "bilateral_follow_acquisition_or_regrasp_uncertain",
+        "reviewed_windows": "inspected_attempt_did_not_meet",
+    }
+    second_labels = {
+        "confirmed_acquire_and_spread": "confirmed_endpoint",
+        "checked_attempt_did_not_meet": "inspected_attempt_did_not_meet",
+        "indeterminate": "other_indeterminate",
+    }
+    by_pass = defaultdict(Counter)
+    by_step = defaultdict(Counter)
+    events = defaultdict(list)
+    for r in rows:
+        step = r["policy_step"]
+        group = by_step[step]
+        group["recorded"] += 1
+        if r["spread_screen"] != "candidate_100mm_1s":
+            continue
+        group["eligible"] += 1
+        if r["run"] in second:
+            detail = second[r["run"]]
+            assert (r["date"], step, r["video_frames"]) == (
+                detail["date"], detail["policy_step"], detail["saved_timepoints"])
+            outcome = second_labels[detail["visual_result"]]
+            review_pass = "Remaining"
+            hold, gain, gap = (detail[k] for k in ("hold_s", "min_gain_mm", "cam_max_gap_s"))
+        else:
+            outcome = first_labels[r["visual_result"]]
+            review_pass = "Initial"
+            hold, gain, gap = (r[k] for k in ("native_hold_s", "native_hold_min_gain_mm",
+                                             "largest_camera_hold_gap_s"))
+        by_pass[review_pass][outcome] += 1
+        if outcome == "confirmed_endpoint":
+            assert float(hold) >= 1 and float(gain) >= 100 and 0 < float(gap) <= float(hold)
+            group["confirmed"] += 1
+            group["gap_le_1s"] += int(float(gap) <= 1)
+            events[step].append((r["run"], hold, gain, gap))
+
+    for summary in review:
+        counts = by_pass[summary["review_pass"]]
+        assert sum(counts.values()) == int(summary["candidates"])
+        assert all(counts[field] == int(summary[field])
+                   for field in set(first_labels.values()) | set(second_labels.values()))
+    print("Review outcomes:", dict(sum(by_pass.values(), Counter())))
+    print("step  recorded  eligible  documented  max_camera_gap_le_1s")
+    for step, group in sorted(by_step.items()):
+        print(step, *(group[k] for k in ("recorded", "eligible", "confirmed", "gap_le_1s")))
+    print("Confirmed intervals: step  run  hold_s  minimum_gain_mm  max_camera_gap_s")
+    for step in sorted(events):
+        for event in events[step]:
+            print(step, *event)
+    print("Distinct step labels:", len(by_step), "with events:", len(events),
+          "with repeated events:", sum(len(group) >= 2 for group in events.values()))
 
 
 if __name__ == "__main__":

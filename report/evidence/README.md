@@ -1,6 +1,6 @@
 # Bilateral spreading and trajectory reconstruction in the archived experiments
 
-From the repository root run `python3 report/evidence/reproduce.py`. The script reads the two derived CSVs here using the Python standard library. The [cube-stacking archive](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/evidence/README.md) documents the separate joint-angle analysis.
+From the repository root run `python3 report/evidence/reproduce.py`. The script joins the two run-level review files, checks their totals against the review-pass summary, and reproduces the paired marker errors using the Python standard library. The [cube-stacking archive](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/evidence/README.md) documents the separate joint-angle analysis.
 
 ## Physical runs
 
@@ -32,10 +32,32 @@ All 125 kinematic candidates had selected intervals compared across the fixed ca
 
 Nine distinct recordings contain a verified event: one on Dec 3 and eight on Dec 4. Moved cloth at only one jaw, loss during separation, a partially hidden acquisition and a later retry can each change the interpretation of a clip. An inspected attempt that missed the criterion cannot classify all other moments in that recording. The 82 below-threshold recordings may contain grasps without a qualifying spread. The recordings cover multiple checkpoints and variable layouts; dividing the nine confirmed records by 215 would not estimate a policy success probability.
 
-[Inventory and first-pass observations (215 rows)](physical_runs.csv) · [Counts by review pass](physical_review_counts.csv)
+[Inventory and first-pass observations (215 rows)](physical_runs.csv) · [Second-pass reviews with frame indices (113 rows)](physical_second_pass.csv) · [Counts by review pass](physical_review_counts.csv)
 
 The inventory uses pseudonymous run IDs. `spread_screen` is the measured kinematic classification. `review_scope`, `visual_result` and `native_hold_status` describe the **first pass**; seven initial confirmations were rechecked at native joint sample times. `largest_camera_hold_gap_s` measures the largest gap between saved images in the hold. Five of those seven had a gap longer than one second. The joint signal supports the separation trajectory, but release and reacquisition between exposures cannot be ruled out. The second-pass totals in the table cover the remaining 113 candidates.
 
+
+## Repeated observations at the same policy step
+
+Joining the 215-row inventory to the [113 second-pass decisions](physical_second_pass.csv) gives nine distinct recordings at seven of 24 logged policy steps. Two step labels recur among the confirmed observations. The first two columns of counts below include every recorded run and every kinematic candidate at each step, respectively. The remaining 22 step labels are pooled in the last row. The [reproduction script](reproduce.py) prints all 24 individually, including steps without a confirmed event.
+
+| Logged DiT step | Recorded runs | Kinematic candidates | Runs with confirmed acquisition and spread | Of those, largest gap between fixed-camera frames during hold ≤1 s |
+|---|---:|---:|---:|---:|
+| 038055 | 16 | 11 | 2 | 2 |
+| 027200 | 8 | 8 | 2 | 0 |
+| Other 22 steps | 191 | 106 | 5 | 2 |
+| **All steps** | **215** | **125** | **9** | **4** |
+
+| Step | Recording | Minimum gain from bilateral contact (mm) | Measured hold (s) | Largest camera gap in hold (s) |
+|---|---|---:|---:|---:|
+| 038055 | R153 | 122.11 | 8.415 | 0.535 |
+| 038055 | R156 | 103.73 | 3.381 | 0.868 |
+| 027200 | R182 | 106.62 | 6.373 | 1.603 |
+| 027200 | R183 | 120.29 | 3.288 | 2.168 |
+
+All four recordings are from 4 December on the same apparatus. R153 required reacquisition before its qualifying hold. In R156 the right jaw released just after the scored interval. The additional one-second camera-gap check tests sensitivity to sparse imagery. Tightening that limit to one second leaves two separate recordings in the step-038055 group, and four recordings in the whole archive (R103, R153, R156, R211). Even closely spaced images leave contact between exposures unobserved.
+
+The grouping key is the step number saved by the runtime. The released inventory has no weight digest, layout ID, training-layout membership, or matched linear-versus-fusion trial assignment. A later attempt within a run can qualify. Counts measure recurrence in separate recordings under the same step label. They cannot establish first-attempt reliability, held-out placement performance, or a physical benefit from label fusion. [Prospective paired hardware pilot](paired_layouts.md)
 
 ## Hidden-marker reconstruction
 
