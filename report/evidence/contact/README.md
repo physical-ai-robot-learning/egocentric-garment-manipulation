@@ -65,3 +65,29 @@ I masked the invalid steps in partial trajectories. A full-window filter would r
 From the repository root, run `python3 report/evidence/contact/audit.py`. The script checks the selection totals and the command rule at its boundaries, then recomputes the balanced rates and counts of retained action steps from aggregate data. The CSVs contain summaries of recorded evaluations. The model weights, raw validation video and per-step predictions are outside this release. Replaying the model requires those inputs.
 
 The [physical archive](../README.md#physical-runs) concerns 215 earlier hardware deployments. The [technical report](../../report_en.pdf) presents both experiments. A future test would randomize whether a robot takes an additional wrist view before the second grasp and score fabric retention on reserved layouts under equal time budgets.
+
+## 6. Equal-count comparisons before retraining
+
+**20 December 2026.** I checked the last Joint13 checkpoint before starting Joint14. I held the number of examples per side equal in each panel. The 24-step test uses five scenes per side and a timing tolerance of three steps. The 32-step test uses four per side with a tolerance of four steps and requires a usable trajectory. The same eight scenes appear in both panels. One additional right-hold example has sufficient jaw observations for the shorter test but an incomplete arm trajectory. I kept the original 89/4 analysis above separate.
+
+| Checkpoint | Horizon | Left holds, fixed | Right holds, fixed | Left holds, five seeds | Right holds, five seeds |
+|---|---:|---:|---:|---:|---:|
+| Joint13 epoch 8 | 24 | 2/5 | 0/5 | 13/25 | 0/25 |
+| Joint13 epoch 11 | 24 | 3/5 | 0/5 | 14/25 | 0/25 |
+| Joint13 epoch 8 | 32 | 3/4 | 0/4 | 15/20 | 2/20 |
+| Joint13 epoch 11 | 32 | 3/4 | 0/4 | 15/20 | 2/20 |
+
+The fixed seed is 17231. The five-seed totals include that prediction. Each pass requires the supporting jaw to stay closed and the other to close on time and remain closed. The right-hold result at 32 steps was unchanged across the two checkpoints. Different horizons change both the sample composition and the scoring rule. Comparing their scores cannot isolate a horizon effect.
+
+### How many training targets did the rescan recover?
+
+| Source | Full windows | Partial windows | Valid action steps |
+|---|---:|---:|---:|
+| 2 November regrasp subset in section 4 | 17 | 12 | 803 |
+| Other 2 November windows | 2 | 0 | 64 |
+| Additional reviewed windows | 15 | 9 | 677 |
+| Total | 34 | 21 | 1,544 |
+
+The 29 regrasp windows above are included in the 55 additional windows. I recovered the last row of source-specific counts by subtracting the two November subsets from 1,544 valid steps. Full windows account for 1,088 steps and partial windows add 456. Joint14 training started from Joint13 epoch 11. The table of command scores reports only the pre-training baseline for this comparison. Whether the new training data improve physical regrasping remains untested.
+
+Run `python3 report/evidence/contact/current_checks.py` to validate the [panel counts](equal_sides.csv) and [training groups](recovery_groups.csv) against the November histogram. The released counts support arithmetic checks only. [Proposed physical test](../view_choice.md)

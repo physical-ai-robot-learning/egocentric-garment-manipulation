@@ -16,6 +16,8 @@ A second test exposed how easily the data could hide this failure. Of 93 usable 
 
 [Contact experiment and results](report/evidence/contact/README.md) · [Recompute the scores](report/evidence/contact/audit.py) · [English report](report/report_en.md#does-contact-evidence-change-the-next-command)
 
+**20 December follow-up.** The expanded recovery set supplied 55 additional action windows, including the 29 above. At the last checkpoint before retraining, the right-hold condition passed in 0 of 4 windows with the fixed seed and in 2 of 20 predictions across five seeds. These are replayed jaw commands. [Training targets and the matched baseline](report/evidence/contact/README.md#6-equal-count-comparisons-before-retraining)
+
 <a id="research-progression"></a>
 ## How I tested the contact pipeline
 
@@ -49,6 +51,24 @@ Nine distinct runs show the garment initially free, acquisition at both jaws, an
 **Does the same policy step spread the shirt more than once?** Yes. At DiT step **038055**, R153 and R156 maintained a measured spread of at least 100 mm for **8.415 s and 3.381 s**, respectively. The longest gap between fixed-camera frames during either hold was 0.868 s. A second step, **027200**, had two qualifying recordings with wider camera gaps (1.603 and 2.168 s). All four were recorded on 4 December. The logs identify the step and recording, but do not link each start to a measured layout or training-set membership. [All 24 steps, denominators and camera coverage](report/evidence/README.md#repeated-observations-at-the-same-policy-step) · [Paired test on held-out layouts](report/evidence/paired_layouts.md)
 
 The representative recording is R211. After acquisition, 88 joint samples showed at least 108.68 mm of additional separation for 4.665 s. Camera exposures in this hold were at most 0.667 s apart. [Watch the released spread](media/bimanual_spread_20261204_175332.mp4)
+
+### How much visual evidence survives a stricter check?
+
+**20 December 2026.** The longest measured spread lasted 29.879 s, but its largest fixed-camera gap was 2.337 s. I therefore varied the minimum duration and maximum interval between camera frames for the nine previously confirmed spreads. I used the original interval boundaries and the original 100 mm separation criterion.
+
+![Duration of each of nine physical spreads beside the longest gap between fixed-camera frames](report/evidence/retention.svg)
+
+| Minimum duration | No extra gap filter | Gaps ≤1 s | Gaps ≤0.5 s |
+|---|---:|---:|---:|
+| 1 s | 9 | 4 | 1 |
+| 3 s | 8 | 3 | 0 |
+| 5 s | 5 | 1 | 0 |
+
+At three seconds with gaps of at most one second, R153 and R156 still share a checkpoint and R211 also qualifies. At five seconds only R153 remains under the same gap limit. These counts measure sensitivity to the evidence requirements. A recording excluded by the gap filter has insufficient visual coverage for that check. It may still contain a physical grasp.
+
+Run `python3 report/evidence/retention.py` for the IDs in each cell. [Calculation](report/evidence/retention.py) · [First review](report/evidence/physical_runs.csv) · [Second review](report/evidence/physical_second_pass.csv)
+
+**Next physical test.** Would another wrist view change which edge the free hand grasps? I propose comparing immediate action, a view selected for information and a view selected for predicted retention. [View selection, matched layouts and scoring](report/evidence/view_choice.md)
 
 ## December evaluation
 

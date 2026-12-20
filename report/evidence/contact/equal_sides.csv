@@ -1,0 +1,5 @@
+checkpoint,steps,tolerance_steps,windows_per_side,seeds,left_fixed,right_fixed,left_all_seeds,right_all_seeds
+joint13-008,24,3,5,5,2,0,13,0
+joint13-008,32,4,4,5,3,0,15,2
+joint13-011,24,3,5,5,3,0,14,0
+joint13-011,32,4,4,5,3,0,15,2
