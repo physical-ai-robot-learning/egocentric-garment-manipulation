@@ -129,9 +129,9 @@ recorder, jaw model and robot safety tools reused above; its pose and label step
 5. **Plan + check** — joint-limit-aware IK; IK error, speed, table and arm-distance checks must pass offline.
 6. **Replay + compare** — both arms execute; human, command and robot are compared on one clock and filmed by the same camera.
 
-[Bimanual trajectory reconstruction · early MASt3R-SLAM experiment · 40.5 s MP4](../media/trajectory_reconstruction.mp4)
+[Bimanual trajectory reconstruction · early MASt3R-SLAM experiment · download 40.5 s MP4](../media/trajectory_reconstruction.mp4?raw=true)
 
-[![trajectory reconstruction](../media/trajectory_reconstruction_large.gif)](../media/trajectory_reconstruction.mp4)
+[![trajectory reconstruction](../media/trajectory_reconstruction.gif)](../media/trajectory_reconstruction.mp4?raw=true)
 
 *Reconstructed jaw-tip paths of the replay track, coloured by source: markers + depth (green), MASt3R-SLAM (blue, no longer used), IMU while markers are hidden (orange).*
 

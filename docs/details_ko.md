@@ -120,9 +120,9 @@ pod에서 돌리고, 결과는 노트북과 SSD 보관소로 가져옵니다.
 5. **계획 + 검사** — 관절 한계를 반영한 IK를 풀고, IK 오차·속도·테이블·양팔 거리 검사를 오프라인에서 통과해야 합니다.
 6. **재생 + 비교** — 양팔이 실행하고, 사람·명령·로봇을 하나의 시계로 비교하며 같은 카메라로 찍습니다.
 
-[양손 궤적 복원 · 초기 MASt3R-SLAM 실험 · 40.5초 MP4](../media/trajectory_reconstruction.mp4)
+[양손 궤적 복원 · 초기 MASt3R-SLAM 실험 · 40.5초 MP4 다운로드](../media/trajectory_reconstruction.mp4?raw=true)
 
-[![궤적 복원](../media/trajectory_reconstruction_large.gif)](../media/trajectory_reconstruction.mp4)
+[![궤적 복원](../media/trajectory_reconstruction.gif)](../media/trajectory_reconstruction.mp4?raw=true)
 
 *재생 트랙의 출처별 복원 궤적: 마커 + 깊이(초록), MASt3R-SLAM(파랑, 지금은 안 씀), 마커가 가려진 동안의 IMU(주황).*
 

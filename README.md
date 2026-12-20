@@ -2,11 +2,13 @@
 
 I adapted two HandUMI grippers to record human hand motion and jaw opening, calibrated them to a pair of reBot arms, and trained policies to grasp and spread a T-shirt. At contact, cloth often filled the wrist camera. I recovered the jaw-tip trajectories by tracking the grippers with **CoTracker3 in a fixed RGB-D view**, lifting the points with depth and anchoring the pose to visible **AprilTags**. I used **wrist IMU acceleration only during gaps in the visual tracks**.
 
-[**Bimanual trajectory reconstruction** · MASt3R-SLAM · 40.5 s MP4](media/trajectory_reconstruction.mp4) · [CoTracker3 under occlusion](#what-stages-3-and-replay-look-like) · [Technical report (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
+[**Bimanual trajectory reconstruction** · MASt3R-SLAM · 40.5 s](#trajectory-reconstruction) · [CoTracker3 under occlusion](#what-stages-3-and-replay-look-like) · [Technical report (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
 
-[![Two real reBot grippers holding a blue T-shirt as the fabric stretches between them](media/bimanual_spread_20261204_175332.gif)](media/bimanual_spread_20261204_175332.mp4)
+## Robot demonstration
 
-**Physical robot, 4 December 2026.** Both sides of the shirt move with the grippers as the measured distance between the jaw tips increases from **269 to 435 mm**. The continuous clip plays at 4× capture speed. It ends during the spread. [Play MP4](media/bimanual_spread_20261204_175332.mp4) · [Recording and timing](media/README.md#bimanual-spread-on-4-december-2026) · [Verify the change in cloth width](#reproduce-the-filmed-spread)
+[![Two real reBot grippers holding a blue T-shirt as the fabric stretches between them](media/bimanual_spread_20261204_175332.gif)](media/bimanual_spread_20261204_175332.mp4?raw=true)
+
+**Physical robot, 4 December 2026.** Both sides of the shirt move with the grippers as the measured distance between the jaw tips increases from **269 to 435 mm**. The continuous clip plays at 4× capture speed. It ends during the spread. [Download MP4](media/bimanual_spread_20261204_175332.mp4?raw=true) · [Recording and timing](media/README.md#bimanual-spread-on-4-december-2026) · [Verify the change in cloth width](#reproduce-the-filmed-spread)
 
 ## Does sensing contact change what the other hand does?
 
@@ -30,13 +32,13 @@ A second test exposed how easily the data could hide this failure. Of 93 usable 
 
 ## Trajectory reconstruction
 
-[**Watch both hands in 3D · 40.5 s**](media/trajectory_reconstruction.mp4) · [How I converted the demonstration into robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
+[**Download the 40.5 s MP4**](media/trajectory_reconstruction.mp4?raw=true) · [How I converted the demonstration into robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
 
-[![A single HandUMI demonstration with both jaw-tip paths overlaid on the camera image and plotted in a shared 3D frame](media/trajectory_reconstruction_large.gif)](media/trajectory_reconstruction.mp4)
+[![A single HandUMI demonstration with both jaw-tip paths overlaid on the camera image and plotted in a shared 3D frame](media/trajectory_reconstruction.gif)](media/trajectory_reconstruction.mp4?raw=true)
 
 At **13 s on the camera clock**, both hands have lifted the shirt. On the left, the camera overlay shows where each jaw tip moved. On the right, the same paths show how high each hand rose. In this early replay experiment, green marks AprilTag and depth measurements, blue marks estimates from wrist-camera MASt3R-SLAM, and orange marks IMU rotation with interpolation.
 
-For policy training, I switched to **CoTracker3 in the fixed RGB-D view** so I could track the grippers when the shirt obscured the wrist cameras. [Bimanual flattening with CoTracker3](#what-stages-3-and-replay-look-like) · [Three sleeve pinches · 22.8 s MP4](media/pinching_cg_gold_trajectory_sources.mp4) · [Hidden-marker test](report/evidence/README.md#hidden-marker-reconstruction)
+For policy training, I switched to **CoTracker3 in the fixed RGB-D view** so I could track the grippers when the shirt obscured the wrist cameras. [Bimanual flattening with CoTracker3](#what-stages-3-and-replay-look-like) · [Three sleeve pinches · download 22.8 s MP4](media/pinching_cg_gold_trajectory_sources.mp4?raw=true) · [Hidden-marker test](report/evidence/README.md#hidden-marker-reconstruction)
 
 The wearable mechanism is BrikHMP18’s HandUMI. My modifications and calibration are documented in [Hardware and attribution](#hardware-and-attribution).
 
@@ -58,7 +60,7 @@ Nine distinct runs show the garment initially free, acquisition at both jaws, an
 
 **Does the same policy step spread the shirt more than once?** Yes. At DiT step **038055**, R153 and R156 maintained a measured spread of at least 100 mm for **8.415 s and 3.381 s**, respectively. The longest gap between fixed-camera frames during either hold was 0.868 s. A second step, **027200**, had two qualifying recordings with wider camera gaps (1.603 and 2.168 s). All four were recorded on 4 December. The logs identify the step and recording, but do not link each start to a measured layout or training-set membership. [All 24 steps, denominators and camera coverage](report/evidence/README.md#repeated-observations-at-the-same-policy-step) · [Paired test on held-out layouts](report/evidence/paired_layouts.md)
 
-The representative recording is R211. After acquisition, 88 joint samples showed at least 108.68 mm of additional separation for 4.665 s. Camera exposures in this hold were at most 0.667 s apart. [Watch the released spread](media/bimanual_spread_20261204_175332.mp4)
+The representative recording is R211. After acquisition, 88 joint samples showed at least 108.68 mm of additional separation for 4.665 s. Camera exposures in this hold were at most 0.667 s apart. [Watch the released spread](media/bimanual_spread_20261204_175332.mp4?raw=true)
 
 ### How much visual evidence survives a stricter check?
 
@@ -117,7 +119,7 @@ for marker-based collections each take started on measured marks. The tag-free c
 
 ![Jaw-tip paths from markers, CoTracker and IMU](media/flatten_gold_trajectory_sources.gif)
 
-[Earlier reconstruction with MASt3R-SLAM · 40.5 s MP4](media/trajectory_reconstruction.mp4) · [How the two methods differ](#trajectory-reconstruction)
+[Compare the earlier MASt3R-SLAM reconstruction · 40.5 s](#trajectory-reconstruction)
 
 **Robot replay of a human demonstration.** The converted two-arm trajectory of a human demonstration (left) executed on
 the reBot arms (right), run 200335, same fixed camera, one clock, shown at robot speed (0.35×). The robot follows the
