@@ -16,7 +16,7 @@ def marker_errors():
     groups = read_rows("marker_groups.csv")
     assert len({(r["take"], r["demo"], r["hand"]) for r in groups}) == len(groups)
     assert len({(r["take"], r["demo"]) for r in groups}) == 30
-    print("hand  demos with reference  frames  interpolation_mm  fusion_mm")
+    print("hand  demos_with_reference  frames  interpolation_mm  fusion_mm  lower  higher  tied  unscored")
     for hand in ("left", "right"):
         usable = [r for r in groups if r["hand"] == hand and int(r["n"]) > 0]
         count = sum(int(r["n"]) for r in usable)
@@ -26,7 +26,13 @@ def marker_errors():
             assert all(isfinite(v) and v >= 0 for v in values)
             estimates.append(sum(int(r["n"]) * v for r, v in zip(usable, values)) / count)
         assert all(abs(float(r["Cg_med_mm"]) - float(r["Cg_archived_med_mm"])) < 1e-5 for r in usable)
-        print(hand, len(usable), count, *(f"{value:.5f}" for value in estimates))
+        # Each demonstration contributes one comparison, independent of frame count.
+        change = [float(r["Cg_med_mm"]) - float(r["original_linear_med_mm"]) for r in usable]
+        unscored = sum(r["hand"] == hand and int(r["n"]) == 0 for r in groups)
+        assert len(usable) + unscored == 30
+        print(hand, len(usable), count, *(f"{value:.5f}" for value in estimates),
+              sum(d < 0 for d in change), sum(d > 0 for d in change),
+              sum(d == 0 for d in change), unscored)
 
 
 def physical_counts():

@@ -110,7 +110,7 @@ leave-one-out과 독립 pivot 시험, 로봇 집게의 절대 위치는 줄자, 
 
 **후기 · 정책 학습.** 보정한 RGB-D 카메라로 두 그리퍼의 점을 추적했습니다. 깊이로 복원한 3차원 점에 그리퍼 형상을 맞추고 보이는 AprilTag를 기준으로 위치를 고정했습니다. 위치 추정에는 일정한 편향을 보정하는 항을 넣었고, 회전은 태그와 자이로로 구했습니다. 역기구학을 풀기 전의 집게 끝 자세를 학습 목표로 저장했습니다.
 
-[![파란 구간에서 마커가 가려진 동안 그리퍼의 점을 추적하고 오른쪽에 양손의 궤적을 표시한 모습](../media/flatten_gold_trajectory_sources.gif)](../media/README.md#cotracker3)
+[![파란 구간에서 마커가 가려진 동안 그리퍼의 점을 추적하고 오른쪽에 양손의 궤적을 표시한 모습](../media/cotracker3_jaw_tips.gif)](../media/README.md#three-frames-from-one-demonstration)
 
 초록은 마커가 보이는 구간, 파랑은 마커가 가려져 점 추적과 깊이를 사용한 구간, 주황은 추적이 끊겨 IMU로 보완한 구간입니다. [영상 네 구간](../media/README.md#cotracker3) · [마커를 가린 검증 결과](../report/evidence/README.md#hidden-marker-reconstruction)
 

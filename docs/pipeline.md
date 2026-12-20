@@ -125,7 +125,7 @@ and finally the robot itself, filmed by the same camera as the human.
 
 **Phase 2 · Policy training.** I used a calibrated RGB-D camera to follow points on both grippers. I fitted the known rigid geometry to the 3D tracks and anchored the fit with visible AprilTags. The position estimate included a constant bias correction. The gyroscope and tags supplied orientation. I stored the resulting Cartesian targets before inverse kinematics.
 
-[![Blue traces follow points on the grippers during marker occlusion, with the two reconstructed paths at right](../media/flatten_gold_trajectory_sources.gif)](../media/README.md#cotracker3)
+[![Blue traces follow points on the grippers during marker occlusion, with the two reconstructed paths at right](../media/cotracker3_jaw_tips.gif)](../media/README.md#three-frames-from-one-demonstration)
 
 **Reading the overlay.** Green marks visible anchors, blue marks point tracking with depth during tag occlusion and orange marks IMU support in a tracking gap. [Four filmed examples](../media/README.md#cotracker3) · [Hidden-marker evaluation](../report/evidence/README.md#hidden-marker-reconstruction)
 

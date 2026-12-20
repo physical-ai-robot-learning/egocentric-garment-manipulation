@@ -16,22 +16,28 @@ I adapted two HandUMI grippers to record human motion and jaw opening, calibrate
 
 ### CoTracker3
 
-**Phase 2 · Training a policy from human demonstrations.** I moved tracking to a fixed RGB-D camera to keep both hands in view during contact. Follow the **blue** path as the left gripper turns. Its tag disappears, but points on the gripper remain visible.
+**Phase 2 · Reconstructing both jaw tips in 3D.** I recovered the paths of the two hand-held grippers during a human demonstration. Follow **L** and **R** from the camera image to the same jaw tips in the robot base frame. The lines trace their past positions. The colors show which measurements supported each estimate.
 
-[![HandUMI grippers spreading a shirt, with both jaw-tip paths overlaid on the fixed view and plotted in the robot base frame](media/flatten_gold_trajectory_sources.gif)](media/README.md#cotracker3)
+[![The same left and right jaw tips labelled L and R in the camera view and in robot coordinates, with a separate tracking status for each hand](media/cotracker3_jaw_tips.gif)](media/README.md#three-frames-from-one-demonstration)
 
-[**Watch all four clips**](media/README.md#cotracker3) · [Download all four chapters · 55.2 s MP4](media/cotracker3_reconstruction.mp4?raw=true) · [From HandUMI to robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
+**Pause on the left hand** · [20 · Tag hidden, points visible](media/README.md#frame-20) · [34 · Point tracks lost](media/README.md#frame-34) · [41 · Both tags visible](media/README.md#frame-41)
 
-I tracked 40 points per gripper with CoTracker3, lifted them into 3D with aligned depth and fitted the rigid gripper geometry. The **green** segments show where visible AprilTags anchored the pose. I used wrist IMU acceleration only during gaps in point tracking, shown in **orange**. I saved the jaw-tip poses in the robot base frame before inverse kinematics so that joint limits would not distort the training targets.
+[Four clips](media/README.md#cotracker3) · [Download the 55.2 s MP4](media/cotracker3_reconstruction.mp4?raw=true) · [From HandUMI to robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
 
-**How accurate was reconstruction when tags were hidden?** In the [12.4 s example above](docs/details.md), the left gripper relied on point tracking without a visible marker in **49% of frames**. To check accuracy separately, I hid visible tags in 30 held-out demonstrations and compared the estimates with the same withheld 3D references.
+**How I recovered the trajectory**
 
-| Position error | Linear interpolation | CoTracker3, depth, tags and IMU |
-|---|---:|---:|
-| Left hand · 5,791 eligible frames | 102.49 mm | **15.89 mm** |
-| Right hand · 1,171 eligible frames | 111.67 mm | **18.86 mm** |
+1. **Track each gripper.** I followed 40 points per gripper with CoTracker3 in the fixed RGB-D view. Aligned depth converted the image tracks to 3D. I fitted the known gripper geometry to these points.
+2. **Bridge occlusions.** Visible AprilTags anchored the pose (green). When a tag disappeared, tracks and depth still located the gripper (blue). I used wrist IMU acceleration only when the point tracks also failed (orange).
+3. **Create training targets.** I transformed each jaw-tip pose into the robot base frame before solving inverse kinematics. The plot shows the position component of the recovered 6-DoF pose. [Robot execution](#robot-demonstration) is a separate recording.
 
-Each figure is a mean of per-demonstration medians weighted by eligible frame count. [Masking protocol and data](report/evidence/README.md#hidden-marker-reconstruction) · [How the training labels changed](docs/history.md#from-replay-to-policy-training-data-october-2627)
+**How accurate was the recovered position?** In this [12.4 s example](docs/details.md), the left hand relied on point tracking without a marker in 49% of frames. For an independent check, I masked visible tags in 30 held-out demonstrations and measured 3D position error against the withheld gripper reference.
+
+| Hand | Linear interpolation | Sensor fusion | Lower median error with fusion |
+|---|---:|---:|---:|
+| Left · 5,791 frames | 102.49 mm | **15.89 mm** | 30 of 30 demos |
+| Right · 1,171 frames | 111.67 mm | **18.86 mm** | 22 of 26 demos |
+
+I weighted each demonstration’s median error by its eligible frame count. Four right-hand demonstrations had higher error with fusion. Four others lacked reference frames. The test measures position agreement on masked frames. [Protocol and exceptions](report/evidence/README.md#hidden-marker-reconstruction) · [Reproduce the counts](report/evidence/reproduce.py) · [Training labels](docs/history.md#from-replay-to-policy-training-data-october-2627)
 
 ### MASt3R-SLAM
 

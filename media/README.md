@@ -10,9 +10,9 @@ These are human demonstrations recorded with HandUMI. Times below refer to the e
 
 #### 1. Both hands in 3D
 
-**00:00.0–00:12.4 · 26 October.** Follow the blue segments as a marker disappears. I used CoTracker3 and depth to recover the gripper pose in those frames. On the right, the two jaw tips move in the robot base frame. Green marks visible tags and orange marks IMU use in a tracking gap. [Source breakdown for each hand](../docs/details.md)
+**00:00.0–00:12.4 · 26 October.** Match L and R across the camera view and the 3D plot. Both panels show the same human demonstration. The plot uses robot coordinates. [Three frames in detail](#three-frames-from-one-demonstration) · [Original camera clock and full axes](flatten_gold_trajectory_sources.gif) · [Source breakdown](../docs/details.md)
 
-![White shirt demonstration with both gripper paths in the fixed RGB-D image and robot frame](flatten_gold_trajectory_sources.gif)
+[![HandUMI demonstration with matched left and right jaw-tip labels and per-hand measurement sources](cotracker3_jaw_tips.gif)](#three-frames-from-one-demonstration)
 
 #### 2. Three sleeve pinches
 
@@ -31,6 +31,32 @@ These are human demonstrations recorded with HandUMI. Times below refer to the e
 **00:45.2–00:55.2 · 4 November.** The wrist cameras show when cloth obscures the view. The plots show the three position coordinates and the hidden-marker error over time for each hand. This training example illustrates the check. The [numerical evaluation](../report/evidence/README.md#hidden-marker-reconstruction) uses a separate set of 30 held-out demonstrations.
 
 ![Fixed view, two wrist cameras and time series of left and right gripper position and reconstruction error](flatten_1104_125556_d01_gold_conversion_qa.gif)
+
+### Three frames from one demonstration
+
+These stills come from the 62-frame [CoTracker3 animation](#cotracker3). The letters identify the existing jaw-tip markers in the two panels. The status beneath each hand follows the color at its current tip. The 3D plot changes viewing angle during playback. Read positions against its axes, in millimetres.
+
+#### Frame 20
+
+**Left tag hidden, right tag visible.** The left jaw is raised. I used point tracks and aligned depth to recover its location while the AprilTag was hidden. The right jaw remains near its starting position.
+
+![Frame 20 with a blue left-hand estimate and a green right-hand anchor](jaw_frame_20.png)
+
+#### Frame 34
+
+**Point tracking briefly drops out on the left.** The orange segment shows where wrist IMU acceleration contributes to the estimate. The right tag is still visible. This frame illustrates why marker loss and point-track loss require different handling.
+
+![Frame 34 with an orange segment at the left jaw and a visible marker at the right jaw](jaw_frame_34.png)
+
+#### Frame 41
+
+**Both tags visible.** The two hands have moved apart. Both current markers are green. The blue and orange segments record earlier parts of the path.
+
+![Frame 41 with both grippers spread apart and their positions anchored by AprilTags](jaw_frame_41.png)
+
+The annotations follow the points in the [original render](flatten_gold_trajectory_sources.gif). These are presentation frames from the same take. The [held-out error analysis](../report/evidence/README.md#hidden-marker-reconstruction) uses independent recordings.
+
+[Return to the reconstruction](../README.md#cotracker3) · [View robot execution](../README.md#robot-demonstration)
 
 ### MASt3R-SLAM
 
