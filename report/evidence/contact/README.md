@@ -1,0 +1,52 @@
+# Does a contact estimate change the next grasp?
+
+**20 December 2026 · Offline intervention and validation on wearable demonstrations**
+
+A closed gripper can be empty. When one hand already holds the shirt, a second failure is possible. The policy can recognize the supporting hand and still let go too early or mistime the other jaw. I tested how changing a single contact estimate affected the commands, then checked later policies on a larger set of recordings in which one hand held the cloth while the other reached.
+
+## 1. Change the contact estimate and replay the same observation
+
+For each holding side I used four recorded examples with five diffusion seeds per example. At Joint11 epoch 6 I replaced the predicted probability of cloth in the supporting jaw with 0.01 or 0.99 before it entered the policy. I also ran the unmodified model. I held images, robot state, measured jaw openings and sampling noise fixed within each comparison. The opposite hand's contact estimate was unchanged.
+
+| Holding hand | Change in first closure of the free jaw, low vs high | Mean shift of free-hand path | Passes at 0.01 | Unmodified | Passes at 0.99 |
+|---|---:|---:|---:|---:|---:|
+| Right | 0/20 | 2.42 mm | 1/20 | 1/20 | 1/20 |
+| Left | 3/20 | 5.40 mm | 15/20 | 15/20 | 15/20 |
+
+A change counts a different first closure step, including a switch between closing and never closing. The path shift averages the 3-D distance between the two predictions over steps and paired samples. With the right hand supporting the garment, the mean probability assigned to the two-hand phase rose from **56.1% to 62.4%** (60.2% unmodified). In both interventions the left jaw never closed in nine predictions. Its timing stayed unchanged in all 20 pairs. With the left hand supporting, three changes in timing left the total pass count unchanged.
+
+This intervention tests sensitivity to one internal signal at one checkpoint. The model still had access to images and proprioception. The results leave open whether a new viewpoint would improve a physical grasp. [Paired summary](intervention.csv)
+
+## 2. Check the examples before scoring actions
+
+I screened 48 validation demonstrations from seven recording groups. I grouped candidates by the supporting side and the demonstrated closure time, then reviewed fixed and wrist views. Both visible evidence of support and a usable trajectory were required. I kept short windows separate. The recovery recordings used in training were excluded from this evaluation.
+
+| Holding hand | Candidates | Empty jaw | Unclear contact | Only 24 steps | Trajectory excluded | Valid 32 steps | Episodes contributing |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Left | 170 | 14 | 62 | 4 | 1 | 89 | 40 |
+| Right | 52 | 29 | 18 | 1 | 0 | 4 | 4 |
+
+The 93 windows share source episodes. Recording conditions can differ across sides. Each right-hold example accounts for **12.5 percentage points** of the balanced single-seed score. This makes a ranking sensitive to one prediction. [Screening totals](screen.csv)
+
+## 3. Score timing and retention of commands
+
+At 20 Hz, each prediction covers 32 steps (1.6 s). An opening at or below 0.30 counts as closed. The supporting jaw must stay closed. The free jaw must first close within four steps (200 ms) of the demonstrated closure and stay closed to the end. This criterion uses only jaw commands. A passing prediction can miss the cloth in space.
+
+I trained a follow-up DiT with a history of visual and gripper observations, a prediction of which hand to keep closed, and auxiliary supervision for the reaching motion and jaw closure. Joint13 continued from Joint12 epoch 9. The comparison below uses the recorded Joint12 epoch 8 validation baseline. Several training choices changed together, so their individual effects remain unresolved.
+
+| Checkpoint | Left holds, right closes | Right holds, left closes | Balanced | Five seeds, left holds | Five seeds, right holds | Balanced over five seeds |
+|---|---:|---:|---:|---:|---:|---:|
+| Joint12 epoch 8 | 48/89 | 0/4 | 27.0% | 258/445 | 3/20 | 36.5% |
+| Joint13 epoch 2 | 48/89 | 0/4 | 27.0% | 249/445 | 1/20 | 30.5% |
+| Joint13 epoch 4 | 54/89 | 0/4 | 30.3% | 283/445 | 3/20 | 39.3% |
+| Joint13 epoch 6 | 61/89 | 0/4 | 34.3% | 311/445 | 1/20 | 37.4% |
+
+Each balanced score is half the sum of the two directional rates. The first three score columns use seed 17231. The five-seed columns include seeds 17231 through 17235 on the same windows. The apparent ranking reverses between epochs 4 and 6.
+
+**Where did the right-hold predictions fail?** At Joint13 epoch 4, the model assigned the correct holding role in 4/4 windows, kept that jaw closed in 2/4 and closed the other jaw on time in 1/4. Zero met the complete command criterion. The median 3-D error of the reaching hand at the reference closure was 92.1 mm. These diagnostics overlap. They cannot be added as mutually exclusive causes. [Checkpoint counts](commands.csv)
+
+## 4. Reproduce the arithmetic
+
+From the repository root, run `python3 report/evidence/contact/audit.py`. The script checks the selection totals and the command rule at its boundaries, then recomputes the balanced rates from aggregate counts. The CSVs contain summaries of recorded evaluations. The model weights, raw validation video and per-step predictions are outside this release. Replaying the model requires those inputs.
+
+The [physical archive](../README.md#physical-runs) concerns 215 earlier hardware deployments. The [technical report](../../report_en.pdf) presents both experiments. A future test would randomize whether a robot takes an additional wrist view before the second grasp and score fabric retention on reserved layouts under equal time budgets.

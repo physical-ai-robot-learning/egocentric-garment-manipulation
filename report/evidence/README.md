@@ -2,6 +2,10 @@
 
 From the repository root run `python3 report/evidence/reproduce.py`. The script joins the two run-level review files, checks their totals against the review-pass summary, and reproduces the paired marker errors using the Python standard library. The [cube-stacking archive](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/evidence/README.md) documents the separate joint-angle analysis.
 
+## Contact and action predictions
+
+The [contact intervention and command evaluation](contact/README.md) use recorded human demonstrations. Run `python3 report/evidence/contact/audit.py` to check the separate 222-candidate screen and recompute the hand-balanced rates. The 215 hardware runs below have a different endpoint.
+
 ## Physical runs
 
 The census includes a unique DiT run only when the archive contains a recording, summary and accepted command transmission. The 215 recordings contain 21,183 stored fixed-camera frames. The MP4 streams declare 10 fps, but images were not captured at a uniform 10 Hz. The timing analysis uses the saved camera and joint timestamps. The local robot records and archive copies were deduplicated before counting; the November 30 human-trajectory replays are outside this population.

@@ -1,0 +1,3 @@
+checkpoint,holding_hand,windows,seeds,pass_low,pass_unmodified,pass_high,first_closure_changed_low_vs_high,free_hand_mean_shift_mm,phase2_low,phase2_unmodified,phase2_high
+joint11-006,right,4,5,1,1,1,0,2.4174,0.560653,0.601832,0.624050
+joint11-006,left,4,5,15,15,15,3,5.4044,,,

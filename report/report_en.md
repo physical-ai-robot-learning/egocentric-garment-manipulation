@@ -1,10 +1,10 @@
 # Contact Timing and Bimanual Spreading in Garment Policies Learned from Wearable Demonstrations
 
-Jeong Hwan Lee · Technical report · 7 December 2026
+Jeong Hwan Lee · Technical report · 20 December 2026
 
 ## Abstract
 
-When a wrist camera fills with cloth at contact, the training target can disappear just as the robot needs to close its jaws. I instrumented two HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms, and recovered the demonstrated jaw-tip paths with CoTracker3, aligned depth, AprilTag anchors and wrist IMUs during tracking gaps. On identical withheld marker frames, interpolation and fusion errors were 102.5 and 15.9 mm on the left, and 111.7 and 18.9 mm on the right (frame-count-weighted demonstration medians). Physical replay exposed a second error: the jaws moved 107–115 ms later than their respective arms. In a selected rollout of a learned policy, measured jaw separation increased from 269 to 435 mm while the shirt's projected width increased from 141 to 251 pixels. The clip supports a local observation of spreading. In 215 archived deployments, the kinematic screen identified 125 candidates. Review of their recorded intervals confirmed bilateral acquisition and a retained spread of at least 100 mm for one second in nine distinct runs. The event recurred in separate recordings at two training steps. Transfer to held-out starting layouts remains untested.
+When a wrist camera fills with cloth at contact, the training target can disappear just as the robot needs to close its jaws. I instrumented two HandUMI grippers, calibrated a fixed RGB-D camera to two reBot arms, and recovered the demonstrated jaw-tip paths with CoTracker3, aligned depth, AprilTag anchors and wrist IMUs during tracking gaps. On identical withheld marker frames, interpolation and fusion errors were 102.5 and 15.9 mm on the left, and 111.7 and 18.9 mm on the right (frame-count-weighted demonstration medians). Physical replay exposed a second error: the jaws moved 107–115 ms later than their respective arms. In a selected rollout of a learned policy, measured jaw separation increased from 269 to 435 mm while the shirt's projected width increased from 141 to 251 pixels. The clip supports a local observation of spreading. In 215 archived deployments, the kinematic screen identified 125 candidates. Review of their recorded intervals confirmed bilateral acquisition and a retained spread of at least 100 mm for one second in nine distinct runs. In a separate offline intervention, altering the right hand's estimated contact probability left the other jaw's first closure unchanged across four scenes and five paired noise samples per scene. Transfer to held-out starting layouts remains untested.
 
 **Keywords.** Bimanual manipulation · deformable objects · imitation learning · contact timing
 
@@ -253,6 +253,39 @@ The six-embodiment pretrained FoldNet++ weights were adapted to fixed and wrist 
 
 Between epochs 8 and 10, the right jaw's mean closure delay dropped from 635 to 237 ms while the mean left and right position errors rose by 4.7 and 6.7 mm (Table IX). Between epochs 10 and 11, mean F1 scarcely changed, although the two jaws moved in opposite directions and the number of sustained-rise matches increased from 10 to 13. All ten earlier matches were retained (Fig. 10). The timing average can therefore conceal both arm-specific change and a change in bimanual sequence agreement. Playback speed and training duration changed together, precluding attribution to either alone. [13]
 
+## Does contact evidence change the next command?
+
+### Intervening on a single contact estimate
+
+A gripper can close on empty space, and a second grasp can fail even when the first hand visibly holds cloth. I asked whether a stronger estimate of support changes the predicted timing of the reaching hand. This is an intervention on a learned signal. A physical change of camera pose would alter many visual features at once.
+
+At Joint11 epoch 6, I selected four recorded examples for each supporting hand. For every example and each of five diffusion seeds, I replayed the same images, proprioception and initial noise under three conditions. I kept the network's own contact estimate or set the supporting hand's contact probability to 0.01 or 0.99 before downstream conditioning. The other hand's estimate remained unchanged. I compared the first predicted closure step across the low and high conditions, treating no closure as a distinct outcome.
+
+With the right hand supporting the shirt, the mean probability of the two-hand phase was 56.1% at the low setting, 60.2% without intervention and 62.4% at the high setting. The predicted left-hand path shifted by 2.42 mm on average between interventions, measured as mean Euclidean displacement over steps and paired predictions. The first closure was identical in all 20 pairs, including nine in which the jaw never closed. With the roles reversed, the mean displacement was 5.40 mm and the right jaw changed its first closure in three pairs. The aggregate counts passing the command test below were unchanged in both directions, at 1/20 and 15/20 respectively. The pairing reveals a change in timing that counts alone would conceal.
+
+### Separating direction, timing and support
+
+I next screened 48 validation demonstrations from seven recording groups independently of policy outputs. I counted each combination of supporting hand and demonstrated closure event once and checked the fixed and wrist views for visible support. Of 170 left-hold candidates, 14 had an empty supporting jaw, 62 were uncertain, four provided only 24 steps and one failed trajectory checks. Of 52 right-hold candidates, 29 were empty, 18 were uncertain and one provided only 24 steps. The resulting 89 left-hold and four right-hold windows came from 40 and four episodes, respectively. Multiple windows can share the same episode. Recovery recordings used for training were excluded.
+
+I scored a 32-step forecast at 20 Hz. A normalized opening at or below 0.30 counted as closed. The supporting jaw had to remain closed, and the reaching jaw had to close within four steps of the demonstrated first closure and remain closed thereafter. An inaccurate approach can pass this timing test. I therefore measured the reaching tip's 3-D error separately at the demonstrated closure step.
+
+The follow-up policy, Joint13, used a history of visual and gripper observations to predict which hand should keep holding. Auxiliary losses supervised the reaching trajectory and closure. Training continued from Joint12 epoch 9. The comparison uses the archived epoch 8 baseline. These checkpoints differ in training exposure as well as model design.
+
+**Table X. Command predictions on recorded demonstrations.** Counts and their equally weighted mean use seed 17231. The final column averages the directional rates across seeds 17231 through 17235 on the same windows.
+
+| Checkpoint | Left holds | Right holds | Equal weight | Five seeds |
+|---|---:|---:|---:|---:|
+| Joint12 epoch 8 | 48/89 | 0/4 | 27.0% | 36.5% |
+| Joint13 epoch 2 | 48/89 | 0/4 | 27.0% | 30.5% |
+| Joint13 epoch 4 | 54/89 | 0/4 | 30.3% | 39.3% |
+| Joint13 epoch 6 | 61/89 | 0/4 | 34.3% | 37.4% |
+
+### Sensitivity to sampling and to the holding side
+
+In Table X, I averaged the two directional pass rates with equal weight. Each right-hold window therefore contributes 12.5 percentage points to the single-seed score. Joint13 epoch 6 led at the fixed seed, whereas epoch 4 scored higher across five seeds. The same four right-hold scenes recur under all five seeds. Differences could also reflect recording conditions, so the observed asymmetry cannot establish an intrinsic left-arm deficit.
+
+At epoch 4, the model correctly identified the right hand's role in all four windows. It maintained that jaw's closure in two and closed the left jaw on time in one. None met the full criterion. Median left-tip error at reference closure was 92.1 mm. In this setting an informative next observation would need to affect the approach or the timing of closure to improve the grasp. A paired physical comparison with and without that observation remains open. [Screening, counts and scoring code](evidence/contact/README.md)
+
 ## Discussion
 
 The results identify two different paths from good tracking to poor contact. The first occurs before training. Marker visibility is selective, kinematic projection can move an apparently valid target by several centimeters, and a repeatable arm can reproduce the wrong contact point. The second occurs in the learned feedback loop. A model can respond to wrist images without preserving hand identity, or reduce average position error while closing less accurately. These mechanisms are supported by different tests and call for different interventions. Recalibrating a rig would not resolve hand confusion. Changing a network would not repair an incorrect table frame. [4, 5, 13]
@@ -273,7 +306,7 @@ Calibrated wearable demonstrations supported physical bimanual spreading and exp
 
 ## Data and code availability
 
-The width measurement can be rerun on the released video with Python and FFmpeg. The release includes anonymized masked-marker error summaries and a deployment audit ledger. The source recordings and full 3-D trajectories remain in the experiment archive. [15] Calibration procedures, dated evaluation tables and the LaTeX manuscript accompany the video. [20, 4] Access to the training implementation may be requested through the repository. [1, 3, 13]
+The width measurement can be rerun on the released video with Python and FFmpeg. The release includes masked-marker summaries, a deployment ledger and the aggregate command counts with a scoring script. The source recordings and full 3-D trajectories remain in the experiment archive. [15] Calibration procedures, dated evaluation tables and the LaTeX manuscript accompany the video. [20, 4] Access to the training implementation may be requested through the repository. [1, 3, 13]
 
 ## References
 

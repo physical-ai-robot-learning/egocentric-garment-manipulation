@@ -6,6 +6,14 @@ I adapted two HandUMI grippers to record human hand motion and jaw opening, cali
 
 **Physical robot, 4 December 2026.** Both sides of the shirt move with the grippers as the measured distance between the jaw tips increases from **269 to 435 mm**. The continuous clip plays at 4× capture speed. It ends during the spread. [Play MP4](media/bimanual_spread_20261204_175332.mp4) · [Recording and timing](media/README.md#bimanual-spread-on-4-december-2026) · [Verify the change in cloth width](#reproduce-the-filmed-spread)
 
+## Does sensing contact change what the other hand does?
+
+I tested this by changing only the policy's estimate that the supporting jaw held cloth. In four recorded right-hand holds, I paired the same observations and diffusion noise across five seeds. Raising the estimate from 1% to 99% moved the mean probability of the two-hand phase from 56.1% to 62.4%. **The left jaw's first closure stayed unchanged in all 20 comparisons**, including nine in which it never closed. With the hands reversed, timing changed in three of 20 pairs.
+
+A second test exposed how easily the data could hide this failure. Of 93 usable validation windows, only four began with the right hand holding the shirt. I therefore report the two directions separately and give them equal weight. These are offline command predictions. The video above and the 215-run hardware review below document physical behavior.
+
+[Contact experiment and results](report/evidence/contact/README.md) · [Recompute the scores](report/evidence/contact/audit.py) · [English report](report/report_en.md#does-contact-evidence-change-the-next-command)
+
 <a id="research-progression"></a>
 ## How I tested the contact pipeline
 

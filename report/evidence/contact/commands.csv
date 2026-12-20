@@ -1,0 +1,5 @@
+checkpoint,left_hold_pass,right_hold_pass,left_hold_pass_5seeds,right_hold_pass_5seeds,right_role_correct,right_contact_detected,right_kept_closed,left_closed_on_time,right_hold_left_position_median_mm
+joint12-008,48,0,258,3,3,3,2,1,92.5
+joint13-002,48,0,249,1,3,3,3,1,101.0
+joint13-004,54,0,283,3,4,3,2,1,92.1
+joint13-006,61,0,311,1,3,3,2,1,109.9
