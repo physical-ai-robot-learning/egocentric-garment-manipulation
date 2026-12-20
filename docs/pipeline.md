@@ -129,7 +129,9 @@ by the source of each frame: AprilTag markers + depth (green), MASt3R-SLAM gap f
 interpolation where markers are hidden (orange). Right: both hands in one world frame (millimetres, offset to the
 workspace corner).
 
-![trajectory reconstruction](../media/trajectory_reconstruction_large.gif)
+[Bimanual trajectory reconstruction · early MASt3R-SLAM experiment · 40.5 s MP4](../media/trajectory_reconstruction.mp4)
+
+[![trajectory reconstruction](../media/trajectory_reconstruction_large.gif)](../media/trajectory_reconstruction.mp4)
 
 ## Visual observations
 

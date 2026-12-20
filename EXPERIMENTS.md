@@ -216,7 +216,9 @@ the robot base frame.
 green = AprilTag markers + depth, blue = MASt3R-SLAM from the wrist fisheye camera (gated filler), orange = IMU rotation +
 interpolation. Left: fixed camera; right: 3-D paths.
 
-![Jaw-tip paths from markers, MASt3R-SLAM and IMU](media/trajectory_reconstruction_large.gif)
+[Bimanual trajectory reconstruction · early MASt3R-SLAM experiment · 40.5 s MP4](media/trajectory_reconstruction.mp4)
+
+[![Jaw-tip paths from markers, MASt3R-SLAM and IMU](media/trajectory_reconstruction_large.gif)](media/trajectory_reconstruction.mp4)
 
 **Robot replay of a human demonstration.** The converted two-arm trajectory of a human demonstration (left) executed on
 the reBot arms (right), run 200335, same fixed camera, one clock, shown at robot speed (0.35×). The robot follows the

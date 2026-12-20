@@ -1,6 +1,8 @@
 # 사람 시연으로 양팔 로봇에 티셔츠 펴기 가르치기
 
-HandUMI 그리퍼 두 개에 손목 관성 센서를 달고 손끝 궤적과 턱의 벌어짐을 기록했습니다. 파지 순간에는 천이 손목 카메라를 가렸습니다. 고정식 RGB-D 카메라의 영상에서 **CoTracker3**로 그리퍼의 점을 추적하고, 깊이로 3차원 위치를 복원한 뒤 **AprilTag**가 보일 때마다 자세를 고정했습니다. 점 추적까지 끊긴 구간에서만 **손목 IMU의 가속도**를 사용했습니다. 이어서 두 대의 reBot B601-DM에서 사람의 궤적을 재생해 어느 단계에서 접촉을 놓치는지 시험했습니다. [영문 논문](report/report_en.pdf) · [English overview](README.md)
+HandUMI 그리퍼 두 개에 손목 관성 센서를 달고 손끝 궤적과 턱의 벌어짐을 기록했습니다. 파지 순간에는 천이 손목 카메라를 가렸습니다. 고정식 RGB-D 카메라의 영상에서 **CoTracker3**로 그리퍼의 점을 추적하고, 깊이로 3차원 위치를 복원한 뒤 **AprilTag**가 보일 때마다 자세를 고정했습니다. 점 추적까지 끊긴 구간에서만 **손목 IMU의 가속도**를 사용했습니다. 이어서 두 대의 reBot B601-DM에서 사람의 궤적을 재생해 어느 단계에서 접촉을 놓치는지 시험했습니다.
+
+[**양손 궤적 복원** · MASt3R-SLAM · 40.5초 MP4](media/trajectory_reconstruction.mp4) · [가려진 손끝을 추적하는 CoTracker3](#3단계와-리플레이-결과-보기) · [영문 기술 보고서(PDF)](report/report_en.pdf) · [English overview](README.md)
 
 [![두 집게가 파란 티셔츠를 잡은 상태에서 서로 멀어지며 천이 펴지는 모습](media/bimanual_spread_20261204_175332.gif)](media/bimanual_spread_20261204_175332.mp4)
 
@@ -22,9 +24,19 @@ HandUMI 그리퍼 두 개에 손목 관성 센서를 달고 손끝 궤적과 턱
 
 ## 직접 검증한 세 가지 질문
 
-- **가려진 손끝의 위치를 얼마나 정확히 복원할 수 있나?** 보이는 마커를 일부러 숨기고 추정 위치와 실제 마커 위치를 비교했습니다. 같은 프레임에서 보간과 복원을 다시 비교한 오차는 왼손 102.49→15.89 mm, 오른손 111.67→18.86 mm입니다. 시연마다 중앙값을 구하고 해당 손의 평가 프레임 수로 가중했습니다. [검산 표와 분모](report/evidence/README.md#hidden-marker-reconstruction) [재구성과 검증](docs/results.md) · [원고의 파이프라인 도식](report/report_en.md#from-handumi-demonstration-to-robot-commands) · [실제 궤적 영상](media/pinching_cg_gold_trajectory_sources.mp4)
+- **가려진 손끝의 위치를 얼마나 정확히 복원할 수 있나?** 보이는 마커를 일부러 숨기고 추정 위치와 실제 마커 위치를 비교했습니다. 같은 프레임에서 보간과 복원을 다시 비교한 오차는 왼손 102.49→15.89 mm, 오른손 111.67→18.86 mm입니다. 시연마다 중앙값을 구하고 해당 손의 평가 프레임 수로 가중했습니다. [검산 표와 분모](report/evidence/README.md#hidden-marker-reconstruction) [재구성과 검증](docs/results.md) · [원고의 파이프라인 도식](report/report_en.md#from-handumi-demonstration-to-robot-commands) · [CoTracker3 복원 영상](#3단계와-리플레이-결과-보기)
 - **로봇이 같은 궤적을 따라가면 같은 곳을 잡나?** 같은 명령으로 재생한 두 궤적은 약 1 mm 이내로 일치했지만, 셔츠를 옮기자 집게는 테이블을 잡았습니다. 팔과 턱에 따로 입력을 보내 움직이기까지의 지연도 측정했습니다. [재생 실험](docs/results.md) · [지연 측정](docs/status_2026-11-12.md)
 - **정책이 왼손과 오른손 카메라를 구별하나?** 세 시연 입력에서 손목 영상만 맞바꾸자 X-VLA의 예측은 0~1 mm 변했습니다. 두 영상을 모두 회색으로 바꾸었을 때는 18~62 mm 변했습니다. 이 결과를 바탕으로 각 팔이 자기 손목 영상을 쓰는 정책을 시험했습니다. [손목 영상 교체 실험](docs/status_2026-11-18.md)
+
+## 양손 궤적 복원
+
+[**양손의 움직임과 3D 궤적 보기 · 40.5초**](media/trajectory_reconstruction.mp4) · [사람의 시연을 로봇 명령으로 변환하는 과정](report/report_en.md#from-handumi-demonstration-to-robot-commands)
+
+[![한 번의 HandUMI 시연에서 양손 집게 끝을 고정 카메라 영상과 공통 3차원 좌표계에 표시한 모습](media/trajectory_reconstruction_large.gif)](media/trajectory_reconstruction.mp4)
+
+**화면 속 시계가 13초를 가리킬 때** 양손이 티셔츠를 들어 올립니다. 왼쪽 영상은 각 집게 끝이 지나간 위치를, 오른쪽 3D 그래프는 양손을 들어 올린 높이를 보여 줍니다. 이 초기 재생 실험에서 초록은 AprilTag와 깊이 측정값, 파랑은 손목 카메라의 MASt3R-SLAM 추정값, 주황은 IMU 회전과 보간으로 복원한 구간입니다.
+
+정책 학습용 시연에서는 천이 손목 카메라를 가려도 그리퍼를 추적할 수 있도록 **고정식 RGB-D 카메라와 CoTracker3**를 사용했습니다. [양손으로 티셔츠 펴기](#3단계와-리플레이-결과-보기) · [소매 집기 시연 3회 · 22.8초 MP4](media/pinching_cg_gold_trajectory_sources.mp4) · [마커를 가린 검증 실험](report/evidence/README.md#hidden-marker-reconstruction)
 
 ## 카메라 기록이 촘촘한 장면만 남기면 어떻게 달라질까?
 
@@ -80,17 +92,11 @@ HandUMI 그리퍼 두 개에 손목 관성 센서를 달고 손끝 궤적과 턱
 
 ### 3단계와 리플레이 결과 보기
 
-**점 추적(CoTracker)으로 얻은 팔 궤적.** GOLD 펴기 시연 하나(10월 26일). 집게 끝 궤적은 자세를 어디서 얻었는지에
-따라 색이 다르다: 초록 = AprilTag 마커 + CoTracker 점 + 깊이, 파랑 = 마커가 가려진 동안 CoTracker 점만, 주황 =
-CoTracker 공백 구간의 IMU 회전. 왼쪽은 고정 카메라, 오른쪽은 같은 궤적을 로봇 base 좌표계에 그린 것이다.
+**CoTracker3로 복원한 양손 펴기 동작 · 12.4초.** 10월 26일 시연에서 두 집게 끝의 궤적을 오른쪽에 로봇 기준 좌표로 표시했습니다. 초록은 AprilTag와 추적점, 깊이를 함께 사용한 구간입니다. 파랑은 마커가 가려져 추적점과 깊이를 사용한 구간이며, 주황은 점 추적이 끊겨 손목 IMU로 보완한 구간입니다.
 
 ![마커, CoTracker, IMU로 얻은 집게 끝 궤적](media/flatten_gold_trajectory_sources.gif)
 
-**MASt3R-SLAM으로 공백을 채운 팔 궤적 (리플레이 시기).** 두 손의 집게 끝 궤적을 하나의 world 좌표계에 그렸다:
-초록 = AprilTag 마커 + 깊이, 파랑 = 손목 어안 카메라의 MASt3R-SLAM(게이트를 통과한 구간만 채움), 주황 = IMU 회전 +
-보간. 왼쪽은 고정 카메라, 오른쪽은 3D 궤적.
-
-![마커, MASt3R-SLAM, IMU로 얻은 집게 끝 궤적](media/trajectory_reconstruction_large.gif)
+[초기 MASt3R-SLAM 복원 영상 · 40.5초 MP4](media/trajectory_reconstruction.mp4) · [두 복원 방식의 차이](#양손-궤적-복원)
 
 **사람 시연의 로봇 리플레이.** 사람 시연(왼쪽)을 변환한 양팔 궤적을 reBot 팔에서 실행한 장면(오른쪽), run 200335,
 같은 고정 카메라, 하나의 시계, 로봇 속도(0.35배)로 재생. 로봇이 시연 동작을 따라가고 집게가 셔츠 가장자리를 잡아

@@ -188,7 +188,9 @@ CoTracker 공백 구간의 IMU 회전. 왼쪽은 고정 카메라, 오른쪽은 
 초록 = AprilTag 마커 + 깊이, 파랑 = 손목 어안 카메라의 MASt3R-SLAM(게이트를 통과한 구간만 채움), 주황 = IMU 회전 +
 보간. 왼쪽은 고정 카메라, 오른쪽은 3D 궤적.
 
-![마커, MASt3R-SLAM, IMU로 얻은 집게 끝 궤적](media/trajectory_reconstruction_large.gif)
+[양손 궤적 복원 · 초기 MASt3R-SLAM 실험 · 40.5초 MP4](media/trajectory_reconstruction.mp4)
+
+[![마커, MASt3R-SLAM, IMU로 얻은 집게 끝 궤적](media/trajectory_reconstruction_large.gif)](media/trajectory_reconstruction.mp4)
 
 **사람 시연의 로봇 리플레이.** 사람 시연(왼쪽)을 변환한 양팔 궤적을 reBot 팔에서 실행한 장면(오른쪽), run 200335,
 같은 고정 카메라, 하나의 시계, 로봇 속도(0.35배)로 재생. 로봇이 시연 동작을 따라가고 집게가 셔츠 가장자리를 잡아

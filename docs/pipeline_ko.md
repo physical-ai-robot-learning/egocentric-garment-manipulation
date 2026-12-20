@@ -112,7 +112,9 @@ leave-one-out과 독립 pivot 시험, 로봇 집게의 절대 위치는 줄자, 
 MASt3R-SLAM 끊김 보완(파랑), 마커가 가려진 구간의 IMU 회전 + 보간(주황). 오른쪽: 하나의 월드 좌표에서 양손(mm, 작업 공간 모서리
 기준 오프셋).
 
-![궤적 복원](../media/trajectory_reconstruction_large.gif)
+[양손 궤적 복원 · 초기 MASt3R-SLAM 실험 · 40.5초 MP4](../media/trajectory_reconstruction.mp4)
+
+[![궤적 복원](../media/trajectory_reconstruction_large.gif)](../media/trajectory_reconstruction.mp4)
 
 ## 시각 관측
 
