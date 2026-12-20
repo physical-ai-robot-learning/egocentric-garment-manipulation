@@ -1,6 +1,6 @@
 # Pipeline: world frame, stages, pose reconstruction
 
-*Moved from the README on 2026-11-05 when the README became a short front page; the text is unchanged except code paths, which name the current layout (refactor map).*
+[CoTracker3 for policy learning](#cotracker3) · [MASt3R-SLAM for early replay](#mast3r-slam) · [Four filmed examples](../media/README.md#cotracker3)
 
 Contents: [System at a glance](#system-at-a-glance) · [Stage 0](#stage-0--one-world-frame-for-human-and-robot) · [Stages 1–9](#stages-19--from-human-motion-to-robot-motion) · [Pose reconstruction and validation](#pose-reconstruction-and-validation-stages-24) · [Visual observations](#visual-observations)
 
@@ -105,10 +105,7 @@ Since 26–27 October the stages after pose reconstruction produce **policy trai
    pose. Rotation can additionally be stabilised by the wrist gyroscope anchored to the marker frames.
 2. **Gripper → jaw tip in the robot frame.** A one-time rig calibration maps the gripper's markers to its jaw tip; the
    camera-to-robot calibration maps the result into the robot base frame.
-3. **Gaps.** Markers disappear exactly when the hand grasps (palm down). Short gaps get the gyro rotation and an
-   interpolated position and are flagged as not measured. ~~Wrist-camera SLAM is an *optional* filler, accepted only for
-   segments that stay close to the marker path on held-out validation frames.~~ Replaced on 24 October by fixed-camera
-   point tracking ([history](history.md#current-vs-superseded)).
+3. **Tracking gaps.** For policy training, CoTracker3 keeps tracking the gripper when the marker is hidden. Wrist IMU acceleration enters the position estimate only during gaps in the point tracks. The earlier replay used interpolation, gyro rotation and optional wrist-camera SLAM. [Method history](history.md#current-vs-superseded)
 4. **Jaw state.** An ImageNet-pretrained ResNet-18 per hand classifies a crop of the wrist fisheye that shows the jaws,
    with hysteresis on its output. Since 22 October a keypoint model finds the two jaw tips and their distance gives a
    continuous aperture (100 % / 98 % agreement with hand labels on a re-angled take).
@@ -124,14 +121,21 @@ Since 26–27 October the stages after pose reconstruction produce **policy trai
 leave-one-out and an independent pivot test for the jaw-tip rig, a tape measure for the absolute robot jaw position,
 and finally the robot itself, filmed by the same camera as the human.
 
-**Reconstructed jaw-tip trajectories** of the same demonstration. Left: the paths projected into the fixed camera, coloured
-by the source of each frame: AprilTag markers + depth (green), MASt3R-SLAM gap filler (blue), IMU rotation +
-interpolation where markers are hidden (orange). Right: both hands in one world frame (millimetres, offset to the
-workspace corner).
+### CoTracker3
 
-[Bimanual trajectory reconstruction · early MASt3R-SLAM experiment · download 40.5 s MP4](../media/trajectory_reconstruction.mp4?raw=true)
+**Phase 2 · Policy training.** I used a calibrated RGB-D camera to follow points on both grippers. I fitted the known rigid geometry to the 3D tracks and anchored the fit with visible AprilTags. The position estimate included a constant bias correction. The gyroscope and tags supplied orientation. I stored the resulting Cartesian targets before inverse kinematics.
 
-[![trajectory reconstruction](../media/trajectory_reconstruction.gif)](../media/trajectory_reconstruction.mp4?raw=true)
+[![Blue traces follow points on the grippers during marker occlusion, with the two reconstructed paths at right](../media/flatten_gold_trajectory_sources.gif)](../media/README.md#cotracker3)
+
+**Reading the overlay.** Green marks visible anchors, blue marks point tracking with depth during tag occlusion and orange marks IMU support in a tracking gap. [Four filmed examples](../media/README.md#cotracker3) · [Hidden-marker evaluation](../report/evidence/README.md#hidden-marker-reconstruction)
+
+### MASt3R-SLAM
+
+**Phase 1 · Open-loop replay.** In this recording I used wrist-camera SLAM to fill selected gaps. Blue indicates accepted SLAM estimates. Green marks AprilTag and depth measurements. Orange indicates IMU rotation with interpolation. The right panel shows both hands in a common world frame in millimetres, relative to the workspace corner.
+
+[![Both jaw-tip paths reconstructed for the earlier replay experiment](../media/trajectory_reconstruction.gif)](../media/trajectory_reconstruction.mp4?raw=true)
+
+[Download the 40.5 s MP4](../media/trajectory_reconstruction.mp4?raw=true) · [Robot replay](../README.md#robot-replay)
 
 ## Visual observations
 

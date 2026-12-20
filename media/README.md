@@ -2,13 +2,41 @@
 
 ## Trajectory reconstruction
 
-| Recording | Playback | What to look for |
-|---|---|---|
-| [Both hands in one 3D frame](../README.md#trajectory-reconstruction) · [MP4](trajectory_reconstruction.mp4?raw=true) | **40.5 s** | Both hands lift and reposition the shirt. In this early replay experiment, AprilTags and depth anchor the paths. Wrist-camera MASt3R-SLAM and IMU rotation with interpolation cover gaps. |
-| [Bimanual flattening](flatten_gold_trajectory_sources.gif) | 12.4 s | The later pipeline uses CoTracker3 in a fixed RGB-D view. Blue segments show where tracking continues while a tag is hidden. |
-| [Three left-hand sleeve pinches](pinching_cg_gold_trajectory_sources.mp4?raw=true) | 22.8 s | These demonstrations isolate the motion of one gripper. The first demonstration appears in the [technical report](../report/report_en.md#from-handumi-demonstration-to-robot-commands). |
+### CoTracker3
 
-The [inline preview](trajectory_reconstruction.gif) and the [full-resolution MP4](trajectory_reconstruction.mp4?raw=true) preserve all 162 frames of the [original visualization](trajectory_reconstruction_large.gif?raw=true) at 4 fps. The on-screen clock shows demonstration time, which reaches 36.0 s. All three clips show human demonstrations. [Robot execution](#bimanual-spread-on-4-december-2026) is recorded separately.
+**Phase 2 · Policy training.** [Download the four chapters as one MP4 · 55.2 s](cotracker3_reconstruction.mp4?raw=true) · [Method and held-out results](../README.md#cotracker3) · [Early replay experiment](#mast3r-slam)
+
+These are human demonstrations recorded with HandUMI. Times below refer to the edited video. The clocks inside the recordings follow the original demonstrations. The last two chapters show the same motion from different views.
+
+#### 1. Both hands in 3D
+
+**00:00.0–00:12.4 · 26 October.** Follow the blue segments as a marker disappears. I used CoTracker3 and depth to recover the gripper pose in those frames. On the right, the two jaw tips move in the robot base frame. Green marks visible tags and orange marks IMU use in a tracking gap. [Source breakdown for each hand](../docs/details.md)
+
+![White shirt demonstration with both gripper paths in the fixed RGB-D image and robot frame](flatten_gold_trajectory_sources.gif)
+
+#### 2. Three sleeve pinches
+
+**00:12.4–00:35.2 · 1 November.** Each reset begins a new left-hand demonstration. The right gripper stays at its starting position. The [technical report](../report/report_en.md#recovering-contact-centered-action-labels) shows a frame from the first pinch. [Download these three demonstrations · 22.8 s](pinching_cg_gold_trajectory_sources.mp4?raw=true)
+
+![Left gripper pinching a sleeve in three separate trials, with the 3D path alongside](pinching_cg_gold_trajectory_sources.gif)
+
+#### 3. Withholding a visible marker
+
+**00:35.2–00:45.2 · 4 November.** Yellow points show CoTracker3 tracks. Compare the orange ring, estimated with the tag withheld, with the white cross at the tag reference. The filled dot shows the fused jaw tip.
+
+![Point tracks, fused jaw tips and withheld-tag estimates over a blue shirt](flatten_1104_125556_d01_gold_tracking.gif)
+
+#### 4. Checking the same movement across cameras
+
+**00:45.2–00:55.2 · 4 November.** The wrist cameras show when cloth obscures the view. The plots show the three position coordinates and the hidden-marker error over time for each hand. This training example illustrates the check. The [numerical evaluation](../report/evidence/README.md#hidden-marker-reconstruction) uses a separate set of 30 held-out demonstrations.
+
+![Fixed view, two wrist cameras and time series of left and right gripper position and reconstruction error](flatten_1104_125556_d01_gold_conversion_qa.gif)
+
+### MASt3R-SLAM
+
+**Phase 1 · Open-loop replay.** [Watch the earlier reconstruction](../README.md#mast3r-slam) · [Download the 40.5 s MP4](trajectory_reconstruction.mp4?raw=true)
+
+In this recording, blue indicates wrist-camera SLAM estimates. AprilTags and depth provide the green anchors. Orange marks IMU rotation with interpolation. The [inline preview](trajectory_reconstruction.gif) and MP4 preserve the [original visualization](trajectory_reconstruction_large.gif?raw=true) at 4 fps for 162 frames. The clock in the image reaches 36.0 s.
 
 ## Bimanual spread on 4 December 2026
 
@@ -27,15 +55,16 @@ shown at the replay speed (94 s at 0.35×).
 | file | what | used in |
 |---|---|---|
 | `human_vs_robot_replay_large.gif` | human demonstration vs. robot replay of the converted trajectory, same fixed camera, human speed; the bar shows the robot jaw commands | [README](../README.md) (top), [README_ko](../README_ko.md) |
-| `replay3_200335_robot_time_94s_large.gif` | human demo (left) vs. two-arm replay (right), run 200335, same fixed camera, one clock, robot speed; the jaws catch the shirt edge and drag it | [README](../README.md#what-stages-3-and-replay-look-like), [docs/history.md](../docs/history.md#overview-as-of-2-november) |
+| `replay3_200335_robot_time_94s_large.gif` | human demo (left) vs. two-arm replay (right), run 200335, same fixed camera, one clock, robot speed; the jaws catch the shirt edge and drag it | [README](../README.md#robot-replay), [docs/history.md](../docs/history.md#overview-as-of-2-november) |
 | `flatten_policy_rollout_20261107_165051.gif` | interim report: learned flattening DiT (0.3× data, p_grasp, epoch 77) on the robot, run 165051, 7 November, fixed camera, first 97 s at about 6×; both jaws take an edge and spread the shirt; picked from 27 uncounted runs | [README](../README.md#latest-robot-run-interim-report-7-november), [README_ko](../README_ko.md), [status note](../docs/status_2026-11-07.md) |
 | `tagfree_20261112_135910_d02.{gif,mp4}` | tag-free conversion of a flattening demo (no AprilTags; take 20261112_135910 demo 2, GOLD, train): jaw-tip poses + paths on the fixed camera, wrist cameras beside, about 2× | [README](../README.md#tag-free-conversion-12-november), [README_ko](../README_ko.md), [status note](../docs/status_2026-11-12.md) |
 | `replay2_195745_human_time_33s_large.gif` | replay run 195745 (take 171057 demo 2), human vs. robot, human speed; the shirt lay 15–20 cm farther away, so the jaws closed on the empty table | [docs/details.md §5](../docs/details.md) |
 | `replay1_195154_shirt_far_partial_human_time_33s_v2.{gif,mp4}` | replay run 195154, shirt farther than in the demo, partial run, human speed | – |
 | `replay2_195745_shirt_far_human_time_33s_v2.{mp4}`, `replay2_195745_shirt_far_robot_time_94s_v2.{gif,mp4}` | replay run 195745, shirt farther than in the demo, at human and at robot speed | – |
 | `replay3_200335_shirt_moved_human_time_33s_v2.{gif,mp4}`, `replay3_200335_shirt_moved_robot_time_94s_v2.mp4` | replay run 200335, shirt moved, at human and at robot speed | – |
-| [`trajectory_reconstruction.mp4`](trajectory_reconstruction.mp4?raw=true) / [`trajectory_reconstruction_large.gif`](trajectory_reconstruction_large.gif?raw=true) | jaw-tip paths in the fixed camera and a shared 3D frame during one two-handed demonstration | [README](../README.md#trajectory-reconstruction), [pipeline](../docs/pipeline.md#pose-reconstruction-and-validation-stages-24), [details](../docs/details.md) |
-| `flatten_gold_trajectory_sources.gif` | one GOLD flattening demonstration (Oct 26), jaw-tip paths coloured by pose source (marker / point tracking / IMU) | [README](../README.md#what-stages-3-and-replay-look-like), [docs/history.md](../docs/history.md#from-replay-to-policy-training-data-october-2627), [docs/details.md](../docs/details.md) |
+| [`cotracker3_reconstruction.mp4`](cotracker3_reconstruction.mp4?raw=true) | Four annotated chapters from the recordings above, retaining their playback speed. | [CoTracker3](#cotracker3), [README](../README.md#cotracker3) |
+| [`trajectory_reconstruction.mp4`](trajectory_reconstruction.mp4?raw=true) / [`trajectory_reconstruction_large.gif`](trajectory_reconstruction_large.gif?raw=true) | jaw-tip paths in the fixed camera and a shared 3D frame during one two-handed demonstration | [README](../README.md#mast3r-slam), [pipeline](../docs/pipeline.md#pose-reconstruction-and-validation-stages-24), [details](../docs/details.md) |
+| `flatten_gold_trajectory_sources.gif` | one GOLD flattening demonstration (Oct 26), jaw-tip paths coloured by pose source (marker / point tracking / IMU) | [README](../README.md#cotracker3), [docs/history.md](../docs/history.md#from-replay-to-policy-training-data-october-2627), [docs/details.md](../docs/details.md) |
 | `flatten_fusion_qa_gold.gif` | per-demo fusion QA video of a GOLD demo: fused jaw tips, hidden-marker estimate, marker, raw CoTracker points | [docs/details.md](../docs/details.md) |
 | `flatten_fusion_qa_silver_redborder.gif` | QA video of a SILVER demo; the frame turns red while the hidden-marker estimate is more than 10 cm off | [docs/details.md](../docs/details.md) |
 | `public_data_softfold_iphumi_primeumi.gif` | one episode each of the pretraining sources: Soft-Fold, iPhUMI, PrimeBot UMI | [docs/details.md](../docs/details.md) |

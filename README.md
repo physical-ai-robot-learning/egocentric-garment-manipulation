@@ -1,8 +1,8 @@
 # Learning to grasp and spread a T-shirt with two robot arms
 
-I adapted two HandUMI grippers to record human hand motion and jaw opening, calibrated them to a pair of reBot arms, and trained policies to grasp and spread a T-shirt. At contact, cloth often filled the wrist camera. I recovered the jaw-tip trajectories by tracking the grippers with **CoTracker3 in a fixed RGB-D view**, lifting the points with depth and anchoring the pose to visible **AprilTags**. I used **wrist IMU acceleration only during gaps in the visual tracks**.
+I adapted two HandUMI grippers to record human motion and jaw opening, calibrated them to a pair of reBot arms and trained policies to grasp and spread a T-shirt. I used **CoTracker3, RGB-D, AprilTags and wrist IMUs** to recover the motion of each jaw tip when the shirt obscured the wrist cameras.
 
-[**Bimanual trajectory reconstruction** · MASt3R-SLAM · 40.5 s](#trajectory-reconstruction) · [CoTracker3 under occlusion](#what-stages-3-and-replay-look-like) · [Technical report (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
+[**CoTracker3 reconstruction**](#cotracker3) · [Four clips · 55.2 s](media/README.md#cotracker3) · [Early MASt3R-SLAM experiment](#mast3r-slam) · [Technical report (PDF)](report/report_en.pdf) · [한국어 개요](README_ko.md)
 
 ## Robot demonstration
 
@@ -10,11 +10,44 @@ I adapted two HandUMI grippers to record human hand motion and jaw opening, cali
 
 **Physical robot, 4 December 2026.** Both sides of the shirt move with the grippers as the measured distance between the jaw tips increases from **269 to 435 mm**. The continuous clip plays at 4× capture speed. It ends during the spread. [Download MP4](media/bimanual_spread_20261204_175332.mp4?raw=true) · [Recording and timing](media/README.md#bimanual-spread-on-4-december-2026) · [Verify the change in cloth width](#reproduce-the-filmed-spread)
 
+## Trajectory reconstruction
+
+<a id="what-stages-3-and-replay-look-like"></a>
+
+### CoTracker3
+
+**Phase 2 · Training a policy from human demonstrations.** I moved tracking to a fixed RGB-D camera to keep both hands in view during contact. Follow the **blue** path as the left gripper turns. Its tag disappears, but points on the gripper remain visible.
+
+[![HandUMI grippers spreading a shirt, with both jaw-tip paths overlaid on the fixed view and plotted in the robot base frame](media/flatten_gold_trajectory_sources.gif)](media/README.md#cotracker3)
+
+[**Watch all four clips**](media/README.md#cotracker3) · [Download all four chapters · 55.2 s MP4](media/cotracker3_reconstruction.mp4?raw=true) · [From HandUMI to robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
+
+I tracked 40 points per gripper with CoTracker3, lifted them into 3D with aligned depth and fitted the rigid gripper geometry. The **green** segments show where visible AprilTags anchored the pose. I used wrist IMU acceleration only during gaps in point tracking, shown in **orange**. I saved the jaw-tip poses in the robot base frame before inverse kinematics so that joint limits would not distort the training targets.
+
+**How accurate was reconstruction when tags were hidden?** In the [12.4 s example above](docs/details.md), the left gripper relied on point tracking without a visible marker in **49% of frames**. To check accuracy separately, I hid visible tags in 30 held-out demonstrations and compared the estimates with the same withheld 3D references.
+
+| Position error | Linear interpolation | CoTracker3, depth, tags and IMU |
+|---|---:|---:|
+| Left hand · 5,791 eligible frames | 102.49 mm | **15.89 mm** |
+| Right hand · 1,171 eligible frames | 111.67 mm | **18.86 mm** |
+
+Each figure is a mean of per-demonstration medians weighted by eligible frame count. [Masking protocol and data](report/evidence/README.md#hidden-marker-reconstruction) · [How the training labels changed](docs/history.md#from-replay-to-policy-training-data-october-2627)
+
+### MASt3R-SLAM
+
+**Phase 1 · Replaying a human trajectory.** I first used AprilTags and depth to locate the jaw tips, then filled short gaps with wrist-camera motion estimates. In this earlier recording, **blue** marks MASt3R-SLAM estimates. The motion estimates became unreliable when the cloth filled the wrist cameras during grasping. That failure motivated the switch to external point tracking.
+
+[![Earlier HandUMI replay experiment showing the fixed camera and both reconstructed jaw-tip paths in one world frame](media/trajectory_reconstruction.gif)](media/trajectory_reconstruction.mp4?raw=true)
+
+At **13 s on the camera clock**, both hands lift the shirt. Green marks tag and depth measurements. Orange marks IMU rotation with interpolation. [Download the 40.5 s MP4](media/trajectory_reconstruction.mp4?raw=true) · [See the robot replay](#robot-replay) · [Return to CoTracker3](#cotracker3)
+
+The wearable mechanism is BrikHMP18’s HandUMI. My modifications and calibration are documented in [Hardware and attribution](#hardware-and-attribution).
+
 ## Does sensing contact change what the other hand does?
 
 I tested this by changing only the policy's estimate that the supporting jaw held cloth. In four recorded right-hand holds, I paired the same observations and diffusion noise across five seeds. Raising the estimate from 1% to 99% moved the mean probability of the two-hand phase from 56.1% to 62.4%. **The left jaw's first closure stayed unchanged in all 20 comparisons**, including nine in which it never closed. With the hands reversed, timing changed in three of 20 pairs.
 
-A second test exposed how easily the data could hide this failure. Of 93 usable validation windows, only four began with the right hand holding the shirt. I therefore report the two directions separately and give them equal weight. These are offline command predictions. The video above and the 215-run hardware review below document physical behavior.
+A second test exposed how easily the data could hide this failure. Of 93 usable validation windows, only four began with the right hand holding the shirt. I therefore report the two directions separately and give them equal weight. These are offline command predictions. The [robot demonstration](#robot-demonstration) and the 215-run hardware review below document physical behavior.
 
 **Recovering training data for the rarer direction.** I went back to 49 candidate regrasp windows from an earlier wearable recording session. By checking both arms with inverse kinematics and masking invalid targets, I recovered 17 full sequences and 12 partial ones. The partial sequences contribute 259 of the 803 usable action steps. The effect on physical regrasping is still unmeasured. [Trajectory checks and counts](report/evidence/contact/README.md#4-recovering-examples-for-the-underrepresented-direction)
 
@@ -25,22 +58,10 @@ A second test exposed how easily the data could hide this failure. Of 93 usable 
 <a id="research-progression"></a>
 ## How I tested the contact pipeline
 
-- **Recovering a hidden fingertip.** I fitted a rigid gripper to the depth-lifted points so I could keep estimating the jaw tip when a tag disappeared. I then withheld visible AprilTags on independent takes and compared my estimates with the concealed positions. Rechecking the same withheld reference frames gave **102.49→15.89 mm on the left** and **111.67→18.86 mm on the right** from linear interpolation to fusion. Each number averages demonstration medians, weighted by frame count. [Matched errors and denominators](report/evidence/README.md#hidden-marker-reconstruction) [Reconstruction and held-out test](docs/results.md) · [Tag-free collection and return to tags](docs/status_2026-11-26.md)
+- **Recovering a hidden fingertip.** I tested the reconstructed gripper position on frames with deliberately withheld markers. [CoTracker3 results](#cotracker3) · [Held-out test](docs/results.md) · [Tag-free collection and return to tags](docs/status_2026-11-26.md)
 - **Finding a missed grasp on the robot.** I replayed the same plan twice and compared the human reference, commanded joints and measured joints. Replays agreed to about 1 mm, yet the jaws closed on the table after the shirt was moved. I also measured command delays separately on each arm and jaw. [Replay measurements](docs/results.md) · [Timing experiment](docs/status_2026-11-12.md)
 - **Testing what each wrist camera contributes.** After observing arm confusion on hardware, I swapped the wrist images on three fixed human inputs. The X-VLA forecast changed by 0–1 mm, versus 18–62 mm when both views were greyed. I then tested a policy with wrist features assigned to each arm. [Wrist experiment](docs/status_2026-11-18.md) · [State and table-height checks](docs/status_2026-11-23.md)
 - **Following contact on hardware.** The sequence progressed from one sleeve to a bilateral spread. The December video pairs physical cloth motion with jaw separation. The FoldNet++ evaluations below score predictions on held-out human demonstrations. [Filmed trials](media/README.md) · [December evaluation](docs/status_2026-12-06.md)
-
-## Trajectory reconstruction
-
-[**Download the 40.5 s MP4**](media/trajectory_reconstruction.mp4?raw=true) · [How I converted the demonstration into robot commands](report/report_en.md#from-handumi-demonstration-to-robot-commands)
-
-[![A single HandUMI demonstration with both jaw-tip paths overlaid on the camera image and plotted in a shared 3D frame](media/trajectory_reconstruction.gif)](media/trajectory_reconstruction.mp4?raw=true)
-
-At **13 s on the camera clock**, both hands have lifted the shirt. On the left, the camera overlay shows where each jaw tip moved. On the right, the same paths show how high each hand rose. In this early replay experiment, green marks AprilTag and depth measurements, blue marks estimates from wrist-camera MASt3R-SLAM, and orange marks IMU rotation with interpolation.
-
-For policy training, I switched to **CoTracker3 in the fixed RGB-D view** so I could track the grippers when the shirt obscured the wrist cameras. [Bimanual flattening with CoTracker3](#what-stages-3-and-replay-look-like) · [Three sleeve pinches · download 22.8 s MP4](media/pinching_cg_gold_trajectory_sources.mp4?raw=true) · [Hidden-marker test](report/evidence/README.md#hidden-marker-reconstruction)
-
-The wearable mechanism is BrikHMP18’s HandUMI. My modifications and calibration are documented in [Hardware and attribution](#hardware-and-attribution).
 
 ## Reproduce the filmed spread
 
@@ -92,7 +113,7 @@ Run `python3 report/evidence/retention.py` for the IDs in each cell. [Calculatio
 
 ## Reading guide
 
-[Pipeline](#pipeline) · [Replay and calibration](#results) · [Development record](#development-record) · [Hardware and attribution](#hardware-and-attribution) · [Code availability](#code-availability)
+[Trajectory reconstruction](#trajectory-reconstruction) · [Pipeline](#pipeline) · [Replay and calibration](#results) · [Development record](#development-record) · [Hardware and attribution](#hardware-and-attribution) · [Code availability](#code-availability)
 
 ## Pipeline
 
@@ -113,13 +134,7 @@ for marker-based collections each take started on measured marks. The tag-free c
 | 7 · deploy + evaluate | receding-horizon execution on the robot (DRY run first, latency matching), offline evaluation on held-out demonstrations |
 | replay track (10-08 → 10-22) | robotized human trajectory replayed open loop, compared with the human on one clock |
 
-### What stages 3 and replay look like
-
-**Bimanual flattening with CoTracker3 · 12.4 s.** In this 26 October demonstration, the right panel shows both jaw tips in the robot base frame. Green combines visible AprilTags, tracked points and depth. Blue shows tracking with depth while the tags are hidden. Orange marks gaps bridged with the wrist IMU.
-
-![Jaw-tip paths from markers, CoTracker and IMU](media/flatten_gold_trajectory_sources.gif)
-
-[Compare the earlier MASt3R-SLAM reconstruction · 40.5 s](#trajectory-reconstruction)
+### Robot replay
 
 **Robot replay of a human demonstration.** The converted two-arm trajectory of a human demonstration (left) executed on
 the reBot arms (right), run 200335, same fixed camera, one clock, shown at robot speed (0.35×). The robot follows the
