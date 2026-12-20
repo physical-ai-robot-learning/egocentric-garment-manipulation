@@ -45,8 +45,23 @@ Each balanced score is half the sum of the two directional rates. The first thre
 
 **Where did the right-hold predictions fail?** At Joint13 epoch 4, the model assigned the correct holding role in 4/4 windows, kept that jaw closed in 2/4 and closed the other jaw on time in 1/4. Zero met the complete command criterion. The median 3-D error of the reaching hand at the reference closure was 92.1 mm. These diagnostics overlap. They cannot be added as mutually exclusive causes. [Checkpoint counts](commands.csv)
 
-## 4. Reproduce the arithmetic
+## 4. Recovering examples for the underrepresented direction
 
-From the repository root, run `python3 report/evidence/contact/audit.py`. The script checks the selection totals and the command rule at its boundaries, then recomputes the balanced rates from aggregate counts. The CSVs contain summaries of recorded evaluations. The model weights, raw validation video and per-step predictions are outside this release. Replaying the model requires those inputs.
+I revisited a separate group of 49 candidate regrasp windows recorded on 2 November. These were wearable demonstrations in which the right hand could support the shirt while the left approached again. A second approach could follow a slip, a deliberate release or an empty first grasp. I kept these candidates separate from the 93 validation windows and the 215 physical robot deployments.
+
+I reconstructed each gripper's pose and checked whether both arms could follow the motion using inverse kinematics (IK). I tried solving in time order and from the end of the window backward. For each example I kept a continuous solution from one traversal. Reversing the solve order changes the initial joint configuration for the solver. It leaves the demonstrated action in its original time order.
+
+| Selected IK traversal | Full 32 steps | Partial 14–31 steps | No action target | Usable action steps |
+|---|---:|---:|---:|---:|
+| Forward | 16 | 8 | 0 | 677 |
+| Reverse | 1 | 4 | 0 | 126 |
+| Neither | 0 | 0 | 20 | 0 |
+| Total | 17 | 12 | 20 | 803 |
+
+I masked the invalid steps in partial trajectories. A full-window filter would retain 544 target steps. The additional 259 steps come from 12 shorter windows. The remaining 20 candidates supply only auxiliary observations, such as measured positions and jaw openings. The counts describe the available training targets. Demonstrating improved recovery would require new physical tests. [Length histogram by solver traversal](regrasp_lengths.csv)
+
+## 5. Reproduce the arithmetic
+
+From the repository root, run `python3 report/evidence/contact/audit.py`. The script checks the selection totals and the command rule at its boundaries, then recomputes the balanced rates and counts of retained action steps from aggregate data. The CSVs contain summaries of recorded evaluations. The model weights, raw validation video and per-step predictions are outside this release. Replaying the model requires those inputs.
 
 The [physical archive](../README.md#physical-runs) concerns 215 earlier hardware deployments. The [technical report](../../report_en.pdf) presents both experiments. A future test would randomize whether a robot takes an additional wrist view before the second grasp and score fabric retention on reserved layouts under equal time budgets.

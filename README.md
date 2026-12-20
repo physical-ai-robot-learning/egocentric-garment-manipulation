@@ -12,6 +12,8 @@ I tested this by changing only the policy's estimate that the supporting jaw hel
 
 A second test exposed how easily the data could hide this failure. Of 93 usable validation windows, only four began with the right hand holding the shirt. I therefore report the two directions separately and give them equal weight. These are offline command predictions. The video above and the 215-run hardware review below document physical behavior.
 
+**Recovering training data for the rarer direction.** I went back to 49 candidate regrasp windows from an earlier wearable recording session. By checking both arms with inverse kinematics and masking invalid targets, I recovered 17 full sequences and 12 partial ones. The partial sequences contribute 259 of the 803 usable action steps. The effect on physical regrasping is still unmeasured. [Trajectory checks and counts](report/evidence/contact/README.md#4-recovering-examples-for-the-underrepresented-direction)
+
 [Contact experiment and results](report/evidence/contact/README.md) · [Recompute the scores](report/evidence/contact/audit.py) · [English report](report/report_en.md#does-contact-evidence-change-the-next-command)
 
 <a id="research-progression"></a>

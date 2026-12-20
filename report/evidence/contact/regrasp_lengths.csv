@@ -1,0 +1,15 @@
+ik_traversal,valid_action_steps,windows
+forward,32,16
+reverse,32,1
+forward,31,1
+forward,28,1
+reverse,26,1
+reverse,25,1
+reverse,24,1
+forward,20,1
+forward,19,2
+reverse,19,1
+forward,18,1
+forward,16,1
+forward,14,1
+none,0,20

@@ -57,6 +57,20 @@ def main():
         passes = [int(row["pass_" + m]) for m in ("low", "unmodified", "high")]
         assert all(0 <= x <= n for x in passes + [changed])
         print(row["holding_hand"], f"first closure changed in {changed}/{n}, passes {passes}")
+    coverage = {}
+    for row in read("regrasp_lengths.csv"):
+        route = row["ik_traversal"]
+        n, count = int(row["valid_action_steps"]), int(row["windows"])
+        assert route in ("forward", "reverse", "none") and count > 0
+        assert (n == 0 if route == "none" else 14 <= n <= 32)
+        totals = coverage.setdefault(route, [0, 0, 0, 0])
+        totals[0 if n == 32 else 1 if n else 2] += count
+        totals[3] += n * count
+    total = [sum(values) for values in zip(*coverage.values())]
+    assert total == [17, 12, 20, 803] and sum(total[:3]) == 49
+    for name, (full, partial, excluded, steps) in coverage.items():
+        print(f"{name}: {full} full, {partial} partial, {excluded} excluded, {steps} action steps")
+    print(f"Full windows: {32 * total[0]} steps, partial windows: {total[3] - 32 * total[0]}")
     print("checkpoint    left hold    right hold    balanced    5-seed balanced")
     for row in read("commands.csv"):
         rates, cells = [], []
